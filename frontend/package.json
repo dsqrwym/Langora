@@ -5,7 +5,7 @@
   "scripts": {
     "photos": "node scripts/generate-login-photos.mts",
     "dev": "node scripts/generate-login-photos.mts && next dev",
-    "build": "node scripts/generate-login-photos.mts --force && next build",
+    "build": "node scripts/generate-login-photos.mts --force && next build && node scripts/prune-parallax-models.mts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit"
