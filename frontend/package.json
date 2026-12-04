@@ -5,7 +5,7 @@
   "scripts": {
     "photos": "node scripts/generate-login-photos.mts",
     "dev": "node scripts/generate-login-photos.mts && next dev",
-    "build": "node scripts/generate-login-photos.mts && next build",
+    "build": "node scripts/generate-login-photos.mts --force && next build && node scripts/prune-parallax-models.mts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit"
@@ -16,6 +16,7 @@
     "@hookform/resolvers": "^7.0.6",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "img-auto-parallax": "^0.3.2",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^1.73.0",
     "next": "16.4.5",
@@ -37,6 +38,8 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.5",
+    "img-auto-parallax-build": "^0.3.2",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
   },

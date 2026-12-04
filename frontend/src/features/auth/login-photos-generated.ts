@@ -6,39 +6,49 @@ export type LoginPhoto = {
     id: string;
     /** site absolute path from public */
     src: string;
+    /** build-time depth map for img-auto-parallax */
+    depthSrc: string;
 };
 
 export const LOGIN_PHOTOS: readonly LoginPhoto[] = [
     {
         "id": "bonsai-pruning",
-        "src": "/login/photos/bonsai-pruning.webp"
+        "src": "/login/photos/bonsai-pruning.webp",
+        "depthSrc": "/login/photos/bonsai-pruning.depth.png"
     },
     {
         "id": "first-brushstroke",
-        "src": "/login/photos/first-brushstroke.webp"
+        "src": "/login/photos/first-brushstroke.webp",
+        "depthSrc": "/login/photos/first-brushstroke.depth.png"
     },
     {
         "id": "go-board",
-        "src": "/login/photos/go-board.webp"
+        "src": "/login/photos/go-board.webp",
+        "depthSrc": "/login/photos/go-board.depth.png"
     },
     {
         "id": "ink-and-paper",
-        "src": "/login/photos/ink-and-paper.webp"
+        "src": "/login/photos/ink-and-paper.webp",
+        "depthSrc": "/login/photos/ink-and-paper.depth.png"
     },
     {
         "id": "jade-artisan",
-        "src": "/login/photos/jade-artisan.webp"
+        "src": "/login/photos/jade-artisan.webp",
+        "depthSrc": "/login/photos/jade-artisan.depth.png"
     },
     {
         "id": "long-road",
-        "src": "/login/photos/long-road.webp"
+        "src": "/login/photos/long-road.webp",
+        "depthSrc": "/login/photos/long-road.depth.png"
     },
     {
         "id": "tea-ceremony",
-        "src": "/login/photos/tea-ceremony.webp"
+        "src": "/login/photos/tea-ceremony.webp",
+        "depthSrc": "/login/photos/tea-ceremony.depth.png"
     },
     {
         "id": "thread-bound-book",
-        "src": "/login/photos/thread-bound-book.webp"
+        "src": "/login/photos/thread-bound-book.webp",
+        "depthSrc": "/login/photos/thread-bound-book.depth.png"
     }
 ];

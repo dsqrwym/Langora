@@ -10,8 +10,10 @@
  * emitting MODULE_TYPELESS_PACKAGE_JSON on every run.
  */
 import {existsSync, readdirSync, writeFileSync} from "node:fs";
-import {dirname, join, resolve} from "node:path";
+import {basename, dirname, extname, join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
+import sharp from "sharp";
+import {generateDepthMap} from "img-auto-parallax-build";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -21,36 +23,88 @@ const OUTPUT_FILE = join(ROOT, "src", "features", "auth", "login-photos-generate
 
 const EXTENSIONS = [".webp", ".avif", ".jpg", ".jpeg", ".png"];
 
+/**
+ * for img-auto-parallax https://github.com/antfu/img-auto-parallax feature
+ * will generate depth.png for each photo
+ */
+
+const DEPTH_SUFFIX = ".depth.png";
+const FORCE = process.argv.includes("--force");
+
 type PhotoEntry = {
     id: string;
     src: string;
+    depthSrc: string;
 };
 
 const toEntry = (name: string): PhotoEntry => {
     const dot = name.lastIndexOf(".");
+    const id = dot > 0 ? name.slice(0, dot) : name;
     return {
         /* file name without extensions is the i18n key */
-        id: dot > 0 ? name.slice(0, dot) : name,
+        id,
         src: `/login/photos/${encodeURIComponent(name)}`,
+        depthSrc: `/login/photos/${encodeURIComponent(id + DEPTH_SUFFIX)}`,
     };
 };
 
-const scan = (): PhotoEntry[] => {
+const scan = (): string[] => {
     if (!existsSync(PHOTO_DIR)) return [];
 
     return readdirSync(PHOTO_DIR, {withFileTypes: true})
         .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
         .map((entry) => entry.name)
         .filter((name) => EXTENSIONS.some((extension) => name.toLowerCase().endsWith(extension)))
+        .filter((name) => !name.toLowerCase().endsWith(DEPTH_SUFFIX))
         .sort((a, b) => a.localeCompare(b))
-        .map(toEntry);
 };
 
-const entries = scan();
+const depthPathOf = (path: string): string => {
+    const extension = extname(path);
+    return path.slice(0, path.length - extension.length) + DEPTH_SUFFIX;
+};
+const generateDepth = async (source: string) => {
+    const output = depthPathOf(source);
+
+    if (!FORCE && existsSync(output)) return;
+
+    const png = await sharp(source).png().toBuffer();
+    /** img-auto-parallax only support jpeg/png */
+    const map = await generateDepthMap(png);
+    writeFileSync(output, map.png);
+    console.log(
+        `[login-photos] depth ${basename(output)} ${map.width}x${map.height} ${Math.round(map.png.length / 1024)} KB`,
+    );
+};
+
+const names = scan();
+const entries: PhotoEntry[] = [];
+
+for (const name of names) {
+    await generateDepth(join(PHOTO_DIR, name));
+    entries.push(toEntry(name));
+}
 
 const list: PhotoEntry[] = entries.length > 0
     ? entries
-    : [{id: "default", src: "/login/default-photo.webp"}];
+    : [];
+
+if (list.length === 0) {
+    console.log("[login-photos] do not have custom photos, using default-photo.webp");
+
+    if (!existsSync(DEFAULT_PHOTO_FILE)) {
+        console.error("[login-photos] public/login/default-photo.webp also does not exist");
+        process.exit(1);
+    }
+
+    await generateDepth(DEFAULT_PHOTO_FILE);
+
+    list.push({
+        id: "default",
+        src: "/login/default-photo.webp",
+        depthSrc: `/login/default-photo${DEPTH_SUFFIX}`,
+    });
+}
 
 writeFileSync(
     OUTPUT_FILE,
@@ -62,6 +116,8 @@ export type LoginPhoto = {
     id: string;
     /** site absolute path from public */
     src: string;
+    /** build-time depth map for img-auto-parallax */
+    depthSrc: string;
 };
 
 export const LOGIN_PHOTOS: readonly LoginPhoto[] = ${JSON.stringify(list, null, 4)};
@@ -69,11 +125,4 @@ export const LOGIN_PHOTOS: readonly LoginPhoto[] = ${JSON.stringify(list, null, 
     "utf8",
 );
 
-if (entries.length === 0) {
-    console.log("[login-photos] do not have custom photos, using default-photo.webp");
-    if (!existsSync(DEFAULT_PHOTO_FILE)) {
-        console.error("[login-photos] warning: public/login/default-photo.webp also does not exist");
-    }
-} else {
-    console.log(`[login-photos] found ${entries.length} photos: ${entries.map((entry) => entry.id).join(", ")}`);
-}
+console.log(`[login-photos] found ${list.length} photos: ${list.map((entry) => entry.id).join(", ")}`);

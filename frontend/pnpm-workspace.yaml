@@ -1,5 +1,8 @@
 allowBuilds:
   '@parcel/watcher': true
   '@swc/core': true
-  sharp: false
+  '@vgpu/adapter-node': true
+  protobufjs: true
+  sharp: true
   unrs-resolver: false
+  webgpu: true
