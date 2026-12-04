@@ -1,6 +1,7 @@
 import {LoginForm} from "@/features/auth/components/login-form"
 import {UserRoundShield} from "lucide-react"
 import {RedirectIfAuthed} from "@/features/auth/components/redirect-if-authed";
+import {LoginParallaxMount} from "@/features/auth/components/login-parallax-mount";
 import {
     buildLoginPhotos,
     buildLoginPhotoScript,
@@ -28,13 +29,17 @@ export default async function AdminLoginPage() {
 
     return (
         <div className="grid min-h-svh lg:grid-cols-2">
-            <figure className="relative hidden min-h-svh overflow-hidden bg-muted lg:block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+            <figure suppressHydrationWarning className="relative hidden min-h-svh overflow-hidden bg-muted bg-cover bg-center lg:block">
+                <img-auto-parallax
                     id={LOGIN_PHOTO_ID}
                     src={fallback?.src}
+                    src-depth={fallback?.depthSrc}
                     alt={fallback?.alt ?? ""}
-                    fetchPriority="high" // "In most cases, you should use loading="eager" or fetchPriority="high" instead of preload." from next document
+                    fetchPriority="high"
+                    trigger="hover"
+                    trigger-target="document"
+                    strength="0.03"
+                    smoothing="300"
                     suppressHydrationWarning
                     className="absolute inset-0 size-full object-cover dark:brightness-[0.55] dark:saturate-[0.9]"
                 />
@@ -67,6 +72,7 @@ export default async function AdminLoginPage() {
                     ))}
                 </figcaption>
                 <InlineScript id="login-photo-script" html={buildLoginPhotoScript(photos)}/>
+                <LoginParallaxMount/>
             </figure>
             <div
                 className="pointer-events-none absolute inset-y-0 right-0 w-32 bg-linear-to-l from-background via-background/60 to-transparent"
