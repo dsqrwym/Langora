@@ -14,6 +14,7 @@ import org.dsqrwym.langora.infrastructure.jooq.tables.MediaAssets;
 import org.dsqrwym.langora.infrastructure.jooq.tables.OperationLogs;
 import org.dsqrwym.langora.infrastructure.jooq.tables.Pages;
 import org.dsqrwym.langora.infrastructure.jooq.tables.Programs;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinks;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLocales;
 import org.jooq.Index;
 import org.jooq.OrderField;
@@ -33,6 +34,7 @@ public class Indexes {
 
     public static final Index IDX_ADMIN_USER_SESSIONS_ACTIVE_USER = Internal.createIndex(DSL.name("idx_admin_user_sessions_active_user"), AdminUserSessions.ADMIN_USER_SESSIONS, new OrderField[] { AdminUserSessions.ADMIN_USER_SESSIONS.ADMIN_USER_ID }, false);
     public static final Index IDX_ADMIN_USER_SESSIONS_EXPIRES_AT = Internal.createIndex(DSL.name("idx_admin_user_sessions_expires_at"), AdminUserSessions.ADMIN_USER_SESSIONS, new OrderField[] { AdminUserSessions.ADMIN_USER_SESSIONS.EXPIRES_AT }, false);
+    public static final Index IDX_ADMIN_USER_SESSIONS_REVOKED_AT = Internal.createIndex(DSL.name("idx_admin_user_sessions_revoked_at"), AdminUserSessions.ADMIN_USER_SESSIONS, new OrderField[] { AdminUserSessions.ADMIN_USER_SESSIONS.REVOKED_AT }, false);
     public static final Index IDX_ADMIN_USER_SESSIONS_USER_LAST_ACTIVE = Internal.createIndex(DSL.name("idx_admin_user_sessions_user_last_active"), AdminUserSessions.ADMIN_USER_SESSIONS, new OrderField[] { AdminUserSessions.ADMIN_USER_SESSIONS.ADMIN_USER_ID, AdminUserSessions.ADMIN_USER_SESSIONS.LAST_ACTIVE_AT.desc() }, false);
     public static final Index IDX_ADMISSION_APPLICATIONS_PROGRAM_CREATED_AT = Internal.createIndex(DSL.name("idx_admission_applications_program_created_at"), AdmissionApplications.ADMISSION_APPLICATIONS, new OrderField[] { AdmissionApplications.ADMISSION_APPLICATIONS.PROGRAM_ID, AdmissionApplications.ADMISSION_APPLICATIONS.CREATED_AT.desc() }, false);
     public static final Index IDX_ADMISSION_APPLICATIONS_STATUS_CREATED_AT = Internal.createIndex(DSL.name("idx_admission_applications_status_created_at"), AdmissionApplications.ADMISSION_APPLICATIONS, new OrderField[] { AdmissionApplications.ADMISSION_APPLICATIONS.STATUS, AdmissionApplications.ADMISSION_APPLICATIONS.CREATED_AT.desc() }, false);
@@ -49,6 +51,7 @@ public class Indexes {
     public static final Index IDX_OPERATION_LOGS_TARGET = Internal.createIndex(DSL.name("idx_operation_logs_target"), OperationLogs.OPERATION_LOGS, new OrderField[] { OperationLogs.OPERATION_LOGS.TARGET_ACTOR_TYPE, OperationLogs.OPERATION_LOGS.TARGET_ACTOR_ID, OperationLogs.OPERATION_LOGS.CREATED_AT.desc() }, false);
     public static final Index IDX_PAGES_PUBLIC_LIST = Internal.createIndex(DSL.name("idx_pages_public_list"), Pages.PAGES, new OrderField[] { Pages.PAGES.PUBLISHED_AT.desc() }, false);
     public static final Index IDX_PROGRAMS_PUBLIC_LIST = Internal.createIndex(DSL.name("idx_programs_public_list"), Programs.PROGRAMS, new OrderField[] { Programs.PROGRAMS.SORT_ORDER, Programs.PROGRAMS.PUBLISHED_AT.desc() }, false);
+    public static final Index IDX_SITE_LINKS_VISIBLE_ORDER = Internal.createIndex(DSL.name("idx_site_links_visible_order"), SiteLinks.SITE_LINKS, new OrderField[] { SiteLinks.SITE_LINKS.SORT_ORDER, SiteLinks.SITE_LINKS.ID }, false);
     public static final Index UQ_ADMIN_USER_SESSIONS_PREV_REFRESH_TOKEN_HASH = Internal.createIndex(DSL.name("uq_admin_user_sessions_prev_refresh_token_hash"), AdminUserSessions.ADMIN_USER_SESSIONS, new OrderField[] { AdminUserSessions.ADMIN_USER_SESSIONS.PREVIOUS_REFRESH_TOKEN_HASH }, true);
     public static final Index UQ_ADMIN_USERS_EMAIL = Internal.createIndex(DSL.name("uq_admin_users_email"), AdminUsers.ADMIN_USERS, new OrderField[] { AdminUsers.ADMIN_USERS.EMAIL }, true);
     public static final Index UQ_ADMIN_USERS_USERNAME = Internal.createIndex(DSL.name("uq_admin_users_username"), AdminUsers.ADMIN_USERS, new OrderField[] { AdminUsers.ADMIN_USERS.USERNAME }, true);

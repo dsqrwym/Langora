@@ -203,7 +203,7 @@ public class AdminUserSessions extends TableImpl<AdminUserSessionsRecord> {
     @Override
     @NonNull
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_ADMIN_USER_SESSIONS_ACTIVE_USER, Indexes.IDX_ADMIN_USER_SESSIONS_EXPIRES_AT, Indexes.IDX_ADMIN_USER_SESSIONS_USER_LAST_ACTIVE, Indexes.UQ_ADMIN_USER_SESSIONS_PREV_REFRESH_TOKEN_HASH);
+        return Arrays.asList(Indexes.IDX_ADMIN_USER_SESSIONS_ACTIVE_USER, Indexes.IDX_ADMIN_USER_SESSIONS_EXPIRES_AT, Indexes.IDX_ADMIN_USER_SESSIONS_REVOKED_AT, Indexes.IDX_ADMIN_USER_SESSIONS_USER_LAST_ACTIVE, Indexes.UQ_ADMIN_USER_SESSIONS_PREV_REFRESH_TOKEN_HASH);
     }
 
     @Override

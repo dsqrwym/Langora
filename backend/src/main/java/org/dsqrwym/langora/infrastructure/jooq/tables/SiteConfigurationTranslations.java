@@ -11,7 +11,6 @@ import java.util.List;
 
 import org.dsqrwym.langora.infrastructure.jooq.Keys;
 import org.dsqrwym.langora.infrastructure.jooq.Public;
-import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfiguration.SiteConfigurationPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLocales.SiteLocalesPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteConfigurationTranslationsRecord;
 import org.jooq.Check;
@@ -65,12 +64,6 @@ public class SiteConfigurationTranslations extends TableImpl<SiteConfigurationTr
 
     /**
      * The column
-     * <code>public.site_configuration_translations.site_configuration_id</code>.
-     */
-    public final TableField<SiteConfigurationTranslationsRecord, Short> SITE_CONFIGURATION_ID = createField(DSL.name("site_configuration_id"), SQLDataType.SMALLINT.nullable(false), this, "");
-
-    /**
-     * The column
      * <code>public.site_configuration_translations.locale_code</code>.
      */
     public final TableField<SiteConfigurationTranslationsRecord, String> LOCALE_CODE = createField(DSL.name("locale_code"), SQLDataType.VARCHAR(10).nullable(false), this, "");
@@ -83,14 +76,25 @@ public class SiteConfigurationTranslations extends TableImpl<SiteConfigurationTr
 
     /**
      * The column <code>public.site_configuration_translations.tagline</code>.
+     * Short school motto (max 200 chars). / 学校简短标语（最多 200 字）。
      */
-    public final TableField<SiteConfigurationTranslationsRecord, String> TAGLINE = createField(DSL.name("tagline"), SQLDataType.CLOB, this, "");
+    public final TableField<SiteConfigurationTranslationsRecord, String> TAGLINE = createField(DSL.name("tagline"), SQLDataType.VARCHAR(200).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "Short school motto (max 200 chars). / 学校简短标语（最多 200 字）。");
 
     /**
      * The column
-     * <code>public.site_configuration_translations.footer_text</code>.
+     * <code>public.site_configuration_translations.footer_text</code>. Optional
+     * free-form footer note without copyright symbol (max 200 chars). /
+     * 可选页脚附加说明，不含 ©（最多 200 字）。
      */
-    public final TableField<SiteConfigurationTranslationsRecord, String> FOOTER_TEXT = createField(DSL.name("footer_text"), SQLDataType.CLOB, this, "");
+    public final TableField<SiteConfigurationTranslationsRecord, String> FOOTER_TEXT = createField(DSL.name("footer_text"), SQLDataType.VARCHAR(200).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "Optional free-form footer note without copyright symbol (max 200 chars). / 可选页脚附加说明，不含 ©（最多 200 字）。");
+
+    /**
+     * The column
+     * <code>public.site_configuration_translations.office_hours</code>. Short
+     * multi-line school/office hours in local time (max 200 chars, &lt;= 4
+     * lines). / 简短上课或接待时间，当地时间（最多 200 字，建议不超过 4 行）。
+     */
+    public final TableField<SiteConfigurationTranslationsRecord, String> OFFICE_HOURS = createField(DSL.name("office_hours"), SQLDataType.VARCHAR(200).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "Short multi-line school/office hours in local time (max 200 chars, <= 4 lines). / 简短上课或接待时间，当地时间（最多 200 字，建议不超过 4 行）。");
 
     /**
      * The column
@@ -183,26 +187,13 @@ public class SiteConfigurationTranslations extends TableImpl<SiteConfigurationTr
     @Override
     @NonNull
     public UniqueKey<SiteConfigurationTranslationsRecord> getPrimaryKey() {
-        return Keys.PK_SITE_CONFIGURATION_TRANSLATIONS;
+        return Keys.SITE_CONFIGURATION_TRANSLATIONS_PKEY;
     }
 
     @Override
     @NonNull
     public List<ForeignKey<SiteConfigurationTranslationsRecord, ?>> getReferences() {
-        return Arrays.asList(Keys.SITE_CONFIGURATION_TRANSLATIONS__FK_SITE_CONFIGURATION_TRANSLATIONS_CONFIGURATION, Keys.SITE_CONFIGURATION_TRANSLATIONS__FK_SITE_CONFIGURATION_TRANSLATIONS_LOCALE);
-    }
-
-    private transient SiteConfigurationPath _siteConfiguration;
-
-    /**
-     * Get the implicit join path to the <code>public.site_configuration</code>
-     * table.
-     */
-    public SiteConfigurationPath siteConfiguration() {
-        if (_siteConfiguration == null)
-            _siteConfiguration = new SiteConfigurationPath(this, Keys.SITE_CONFIGURATION_TRANSLATIONS__FK_SITE_CONFIGURATION_TRANSLATIONS_CONFIGURATION, null);
-
-        return _siteConfiguration;
+        return Arrays.asList(Keys.SITE_CONFIGURATION_TRANSLATIONS__FK_SITE_CONFIGURATION_TRANSLATIONS_LOCALE);
     }
 
     private transient SiteLocalesPath _siteLocales;
@@ -221,7 +212,10 @@ public class SiteConfigurationTranslations extends TableImpl<SiteConfigurationTr
     @NonNull
     public List<Check<SiteConfigurationTranslationsRecord>> getChecks() {
         return Arrays.asList(
-            Internal.createCheck(this, DSL.name("ck_site_configuration_translations_school_name_not_blank"), "((btrim((school_name)::text) <> ''::text))", true)
+            Internal.createCheck(this, DSL.name("ck_site_configuration_translations_footer_text_not_blank"), "(((footer_text IS NULL) OR (btrim((footer_text)::text) <> ''::text)))", true),
+            Internal.createCheck(this, DSL.name("ck_site_configuration_translations_office_hours_not_blank"), "(((office_hours IS NULL) OR (btrim((office_hours)::text) <> ''::text)))", true),
+            Internal.createCheck(this, DSL.name("ck_site_configuration_translations_school_name_not_blank"), "((btrim((school_name)::text) <> ''::text))", true),
+            Internal.createCheck(this, DSL.name("ck_site_configuration_translations_tagline_not_blank"), "(((tagline IS NULL) OR (btrim((tagline)::text) <> ''::text)))", true)
         );
     }
 

@@ -36,25 +36,10 @@ public class SiteLocalesRecord extends UpdatableRecordImpl<SiteLocalesRecord> {
     }
 
     /**
-     * Setter for <code>public.site_locales.display_name</code>.
-     */
-    public void setDisplayName(@NonNull String value) {
-        set(1, value);
-    }
-
-    /**
-     * Getter for <code>public.site_locales.display_name</code>.
-     */
-    @NonNull
-    public String getDisplayName() {
-        return (String) get(1);
-    }
-
-    /**
      * Setter for <code>public.site_locales.native_name</code>.
      */
     public void setNativeName(@NonNull String value) {
-        set(2, value);
+        set(1, value);
     }
 
     /**
@@ -62,77 +47,77 @@ public class SiteLocalesRecord extends UpdatableRecordImpl<SiteLocalesRecord> {
      */
     @NonNull
     public String getNativeName() {
-        return (String) get(2);
+        return (String) get(1);
     }
 
     /**
      * Setter for <code>public.site_locales.is_active</code>.
      */
     public void setIsActive(Boolean value) {
-        set(3, value);
+        set(2, value);
     }
 
     /**
      * Getter for <code>public.site_locales.is_active</code>.
      */
     public Boolean getIsActive() {
-        return (Boolean) get(3);
+        return (Boolean) get(2);
     }
 
     /**
      * Setter for <code>public.site_locales.is_default</code>.
      */
     public void setIsDefault(Boolean value) {
-        set(4, value);
+        set(3, value);
     }
 
     /**
      * Getter for <code>public.site_locales.is_default</code>.
      */
     public Boolean getIsDefault() {
-        return (Boolean) get(4);
+        return (Boolean) get(3);
     }
 
     /**
      * Setter for <code>public.site_locales.sort_order</code>.
      */
     public void setSortOrder(Short value) {
-        set(5, value);
+        set(4, value);
     }
 
     /**
      * Getter for <code>public.site_locales.sort_order</code>.
      */
     public Short getSortOrder() {
-        return (Short) get(5);
+        return (Short) get(4);
     }
 
     /**
      * Setter for <code>public.site_locales.created_at</code>.
      */
     public void setCreatedAt(Instant value) {
-        set(6, value);
+        set(5, value);
     }
 
     /**
      * Getter for <code>public.site_locales.created_at</code>.
      */
     public Instant getCreatedAt() {
-        return (Instant) get(6);
+        return (Instant) get(5);
     }
 
     /**
      * Setter for <code>public.site_locales.updated_at</code>.
      */
     public void setUpdatedAt(Instant value) {
-        set(7, value);
+        set(6, value);
     }
 
     /**
      * Getter for <code>public.site_locales.updated_at</code>.
      */
     public Instant getUpdatedAt() {
-        return (Instant) get(7);
+        return (Instant) get(6);
     }
 
     // -------------------------------------------------------------------------
@@ -159,11 +144,10 @@ public class SiteLocalesRecord extends UpdatableRecordImpl<SiteLocalesRecord> {
     /**
      * Create a detached, initialised SiteLocalesRecord
      */
-    public SiteLocalesRecord(@NonNull String localeCode, @NonNull String displayName, @NonNull String nativeName, Boolean isActive, Boolean isDefault, Short sortOrder, Instant createdAt, Instant updatedAt) {
+    public SiteLocalesRecord(@NonNull String localeCode, @NonNull String nativeName, Boolean isActive, Boolean isDefault, Short sortOrder, Instant createdAt, Instant updatedAt) {
         super(SiteLocales.SITE_LOCALES);
 
         setLocaleCode(localeCode);
-        setDisplayName(displayName);
         setNativeName(nativeName);
         setIsActive(isActive);
         setIsDefault(isDefault);

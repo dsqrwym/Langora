@@ -24,6 +24,8 @@ import org.dsqrwym.langora.infrastructure.jooq.tables.ProgramTranslations;
 import org.dsqrwym.langora.infrastructure.jooq.tables.Programs;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfiguration;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfigurationTranslations;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinkTranslations;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinks;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLocales;
 
 
@@ -134,6 +136,17 @@ public class Tables {
      * The table <code>public.site_configuration_translations</code>.
      */
     public static final SiteConfigurationTranslations SITE_CONFIGURATION_TRANSLATIONS = SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS;
+
+    /**
+     * The table <code>public.site_link_translations</code>.
+     */
+    public static final SiteLinkTranslations SITE_LINK_TRANSLATIONS = SiteLinkTranslations.SITE_LINK_TRANSLATIONS;
+
+    /**
+     * School social and contact channels displayed in the site footer. /
+     * 页脚展示的学校社交与联络渠道。
+     */
+    public static final SiteLinks SITE_LINKS = SiteLinks.SITE_LINKS;
 
     /**
      * The table <code>public.site_locales</code>.

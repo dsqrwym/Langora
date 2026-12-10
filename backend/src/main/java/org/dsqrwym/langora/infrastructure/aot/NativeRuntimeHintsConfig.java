@@ -146,6 +146,8 @@ public class NativeRuntimeHintsConfig {
             "org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteConfigurationRecord",
             "org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteConfigurationTranslationsRecord",
             "org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteLocalesRecord",
+            "org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteLinksRecord",
+            "org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteLinkTranslationsRecord",
     };
 
     /**
@@ -226,57 +228,79 @@ public class NativeRuntimeHintsConfig {
      * {@code GlobalExceptionHandler}. Add every new request/response record here (an alternative is
      * {@code @RegisterReflectionForBinding} on the DTO or on a configuration class).
      */
+    private static final String[] JOOQ_GENERATED_ENUM_TYPES = {
+            "org.dsqrwym.langora.infrastructure.jooq.enums.SiteLinkPlatform",
+    };
+
     private static final String[] APP_JSON_PAYLOAD_TYPES = {
             "org.dsqrwym.langora.audit.OperationDto",
             "org.dsqrwym.langora.auth.dto.LoginRequestDto",
             "org.dsqrwym.langora.auth.dto.LoginResponseDto",
             "org.dsqrwym.langora.auth.dto.RefreshTokenResponse",
-            "org.dsqrwym.langora.auth.dto.CaptchaConfigResponse",
+            "org.dsqrwym.langora.auth.captcha.CaptchaConfigResponse",
             "org.dsqrwym.langora.infrastructure.web.ApiResponse",
+            "org.dsqrwym.langora.infrastructure.web.dto.LangQuery",
             "org.dsqrwym.langora.infrastructure.web.dto.ParamErrorDetail",
             "org.dsqrwym.langora.infrastructure.web.dto.ValidationErrorDetail",
             "org.dsqrwym.langora.infrastructure.security.captcha.TurnstileResponse",
+            "org.dsqrwym.langora.site.dto.SiteDto",
+            "org.dsqrwym.langora.site.dto.SiteContactDto",
+            "org.dsqrwym.langora.site.dto.SiteLocation",
+            "org.dsqrwym.langora.site.dto.SiteMediaImageDto",
+            "org.dsqrwym.langora.site.dto.SiteSocialLinkDto",
+    };
+
+    private static final MemberCategory[] FULL_MEMBER_ACCESS = {
+            MemberCategory.ACCESS_DECLARED_FIELDS,
+            MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
+            MemberCategory.INVOKE_PUBLIC_METHODS,
+            MemberCategory.INVOKE_DECLARED_METHODS,
     };
 
     public static class AppRuntimeHintsRegistrar implements RuntimeHintsRegistrar {
         @Override
-        public void registerHints(@NonNull RuntimeHints hints, @Nullable ClassLoader classLoader) {
+        public void registerHints(@NonNull final RuntimeHints hints, @Nullable final ClassLoader classLoader) {
             // Resource hints
             hints.resources()
                     .registerPattern("banner.txt")
-                    .registerPattern("db/migration/*");
+                    .registerPattern("db/migration/*")
+                    .registerPattern("db/seed/*");
 
             // jOOQ reflection hints for built-in data types and array types in GraalVM
-            hints.reflection().registerType(org.jooq.Decfloat.class, MemberCategory.values());
+            hints.reflection().registerType(org.jooq.Decfloat.class, FULL_MEMBER_ACCESS);
 
             // The array classes jOOQ needs while initialising SQLDataType. Array classes have no
             // members, the category that matters is UNSAFE_ALLOCATED, which is what allows
             // Array.newInstance(..) for a registered array class at run time.
-            for (String arrayType : JOOQ_BUILT_IN_ARRAY_TYPES)
-                hints.reflection().registerType(TypeReference.of(arrayType), MemberCategory.values());
+            for (final String arrayType : JOOQ_BUILT_IN_ARRAY_TYPES)
+                hints.reflection().registerType(TypeReference.of(arrayType), MemberCategory.UNSAFE_ALLOCATED);
 
-            // jOOQ instantiates generated records through Class.getDeclaredConstructor() + newInstance().
-            for (String recordType : JOOQ_GENERATED_RECORD_TYPES)
+            // Spring Framework 7+: INVOKE_DECLARED_CONSTRUCTORS implies introspection for reflection.
+            for (final String recordType : JOOQ_GENERATED_RECORD_TYPES)
                 hints.reflection().registerType(
                         TypeReference.of(recordType),
-                        MemberCategory.INTROSPECT_DECLARED_CONSTRUCTORS,
                         MemberCategory.INVOKE_DECLARED_CONSTRUCTORS
                 );
 
+            for (final String enumType : JOOQ_GENERATED_ENUM_TYPES)
+                hints.reflection().registerType(
+                        TypeReference.of(enumType),
+                        MemberCategory.INVOKE_PUBLIC_METHODS
+                );
+
             // Hibernate Validator instantiates these through their (declared) no-arg constructor.
-            for (String validatorType : APP_CONSTRAINT_VALIDATORS)
+            for (final String validatorType : APP_CONSTRAINT_VALIDATORS)
                 hints.reflection().registerType(
                         TypeReference.of(validatorType),
-                        MemberCategory.INTROSPECT_DECLARED_CONSTRUCTORS,
                         MemberCategory.INVOKE_DECLARED_CONSTRUCTORS
                 );
 
             // Jackson reads/writes these; records additionally need their accessor methods registered.
-            for (String payloadType : APP_JSON_PAYLOAD_TYPES)
-                hints.reflection().registerType(TypeReference.of(payloadType), MemberCategory.values());
+            for (final String payloadType : APP_JSON_PAYLOAD_TYPES)
+                hints.reflection().registerType(TypeReference.of(payloadType), FULL_MEMBER_ACCESS);
 
             // Only registered so that Class.forName(..) succeeds, no member access is required.
-            for (String dataTypeClass : JOOQ_DIALECT_DATA_TYPES)
+            for (final String dataTypeClass : JOOQ_DIALECT_DATA_TYPES)
                 hints.reflection().registerType(TypeReference.of(dataTypeClass));
         }
     }

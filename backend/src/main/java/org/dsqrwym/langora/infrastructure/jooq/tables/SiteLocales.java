@@ -28,6 +28,8 @@ import org.dsqrwym.langora.infrastructure.jooq.tables.ProgramTranslations.Progra
 import org.dsqrwym.langora.infrastructure.jooq.tables.Programs.ProgramsPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfiguration.SiteConfigurationPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfigurationTranslations.SiteConfigurationTranslationsPath;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinkTranslations.SiteLinkTranslationsPath;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinks.SiteLinksPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteLocalesRecord;
 import org.jooq.Check;
 import org.jooq.Condition;
@@ -82,11 +84,6 @@ public class SiteLocales extends TableImpl<SiteLocalesRecord> {
      * The column <code>public.site_locales.locale_code</code>.
      */
     public final TableField<SiteLocalesRecord, String> LOCALE_CODE = createField(DSL.name("locale_code"), SQLDataType.VARCHAR(10).nullable(false), this, "");
-
-    /**
-     * The column <code>public.site_locales.display_name</code>.
-     */
-    public final TableField<SiteLocalesRecord, String> DISPLAY_NAME = createField(DSL.name("display_name"), SQLDataType.VARCHAR(100).nullable(false), this, "");
 
     /**
      * The column <code>public.site_locales.native_name</code>.
@@ -328,6 +325,19 @@ public class SiteLocales extends TableImpl<SiteLocalesRecord> {
         return _siteConfigurationTranslations;
     }
 
+    private transient SiteLinkTranslationsPath _siteLinkTranslations;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.site_link_translations</code> table
+     */
+    public SiteLinkTranslationsPath siteLinkTranslations() {
+        if (_siteLinkTranslations == null)
+            _siteLinkTranslations = new SiteLinkTranslationsPath(this, null, Keys.SITE_LINK_TRANSLATIONS__FK_SITE_LINK_TRANSLATIONS_LOCALE.getInverseKey());
+
+        return _siteLinkTranslations;
+    }
+
     /**
      * Get the implicit many-to-many join path to the
      * <code>public.articles</code> table
@@ -376,13 +386,20 @@ public class SiteLocales extends TableImpl<SiteLocalesRecord> {
         return programTranslations().programs();
     }
 
+    /**
+     * Get the implicit many-to-many join path to the
+     * <code>public.site_links</code> table
+     */
+    public SiteLinksPath siteLinks() {
+        return siteLinkTranslations().siteLinks();
+    }
+
     @Override
     @NonNull
     public List<Check<SiteLocalesRecord>> getChecks() {
         return Arrays.asList(
             Internal.createCheck(this, DSL.name("ck_site_locales_code_not_blank"), "((btrim((locale_code)::text) <> ''::text))", true),
             Internal.createCheck(this, DSL.name("ck_site_locales_default_is_active"), "(((NOT is_default) OR is_active))", true),
-            Internal.createCheck(this, DSL.name("ck_site_locales_display_name_not_blank"), "((btrim((display_name)::text) <> ''::text))", true),
             Internal.createCheck(this, DSL.name("ck_site_locales_native_name_not_blank"), "((btrim((native_name)::text) <> ''::text))", true),
             Internal.createCheck(this, DSL.name("ck_site_locales_sort_order_non_negative"), "((sort_order >= 0))", true)
         );

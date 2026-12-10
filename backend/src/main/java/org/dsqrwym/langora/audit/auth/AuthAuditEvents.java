@@ -8,6 +8,7 @@ import org.dsqrwym.langora.infrastructure.jooq.enums.OperationLogResourceType;
 import org.jspecify.annotations.NonNull;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
 public class AuthAuditEvents {
@@ -96,13 +97,15 @@ public class AuthAuditEvents {
         dto.setTargetId(userId.toString());
         dto.setTargetDisplayName(username);
 
-        dto.setAfterData(org.jooq.JSONB.jsonb("""
+        dto.setAfterData(org.jooq.JSONB.jsonb(String.format(
+                        Locale.ROOT,
+                        """
                         {
                           "reason": "%s",
                           "revokedSessionCount": %d,
                           "secondsSinceLastActive": %s
                         }
-                        """.formatted(
+                        """,
                         reason.name(),
                         revokedSessionCount,
                         secondsSinceLastActive == null ? "null" : secondsSinceLastActive.toString()
