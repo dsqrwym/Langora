@@ -41,6 +41,51 @@
       "close": "Cerrar menú de navegación",
       "main": "Navegación principal",
       "mobile": "Navegación móvil"
+    },
+    "social": {
+      "ariaLabel": "Redes sociales y canales de contacto",
+      "openExternal": "Abrir {name} en una nueva pestaña",
+      "viewContact": "Ver contacto de {name}",
+      "popover": {
+        "scanOrCopy": "Escanea el código QR o copia el identificador",
+        "scanQr": "Escanea el código QR de abajo",
+        "copyHint": "Copia el identificador de abajo para conectar",
+        "copy": "Copiar identificador",
+        "copied": "Copiado",
+        "copiedToast": "Identificador de {name} copiado",
+        "copyFailed": "No se pudo copiar; selecciónalo manualmente"
+      },
+      "platform": {
+        "WHATSAPP": "WhatsApp",
+        "TELEGRAM": "Telegram",
+        "FACEBOOK": "Facebook",
+        "INSTAGRAM": "Instagram",
+        "YOUTUBE": "YouTube",
+        "TIKTOK": "TikTok",
+        "WECHAT": "WeChat",
+        "XIAOHONGSHU": "Xiaohongshu",
+        "DOUYIN": "Douyin",
+        "LINE": "LINE",
+        "KAKAOTALK": "KakaoTalk",
+        "VK": "VK",
+        "WEBSITE": "Sitio web",
+        "OTHER": "Enlace externo"
+      }
+    },
+    "footer": {
+      "nav": {
+        "title": "Explorar"
+      },
+      "contact": {
+        "title": "Contacto",
+        "hoursLabel": "Horario de atención"
+      },
+      "map": {
+        "title": "Ubicación",
+        "loadMap": "Cargar mapa interactivo",
+        "openExternal": "Abrir en el mapa",
+        "iframeTitle": "Mapa de ubicación de {schoolName}"
+      }
     }
   },
   "auth": {

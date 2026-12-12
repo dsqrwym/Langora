@@ -4,6 +4,7 @@ import {getCachedSiteShell} from "@/features/site/api/site-server";
 import {getTranslations} from "next-intl/server";
 import type {SupportedLanguage} from "@/i18n/routing";
 import {Link} from "@/i18n/navigation";
+import {SiteFooter} from "@/components/site/footer/site-footer";
 
 export default async function SiteLayout(
     {
@@ -17,6 +18,19 @@ export default async function SiteLayout(
         getCachedSiteShell(lang),
         getTranslations("site"),
     ]);
+
+    const {
+        schoolName,
+        showHeaderSchoolName,
+        logo,
+        footerText,
+        tagline,
+        socialLinks,
+        contact,
+        officeHours,
+        location
+    } = site;
+
     return (
         <>
             <Link
@@ -26,13 +40,24 @@ export default async function SiteLayout(
                 {tSite("skipToContent")}
             </Link>
             <SiteHeader
-                schoolName={site.schoolName}
-                showHeaderSchoolName={site.showHeaderSchoolName}
-                logo={site.logo}
+                schoolName={schoolName}
+                showHeaderSchoolName={showHeaderSchoolName}
+                logo={logo}
             />
             <main id="main-content" className="flex-1">
                 {children}
             </main>
+            <SiteFooter
+                schoolName={schoolName}
+                footerText={footerText}
+                logo={logo}
+                tagline={tagline}
+                socialLinks={socialLinks}
+                contact={contact}
+                officeHours={officeHours}
+                locale={lang}
+                location={location}
+            />
         </>
     );
 }

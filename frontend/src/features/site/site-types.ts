@@ -20,11 +20,28 @@ export type SiteContactInfo = {
     timezone: string;
 }
 
+export type SiteLocation = {
+    latitude: number | null;
+    longitude: number | null;
+    mapUrl: string | null;
+}
+
+export type SiteSocialLink = {
+    platform: string;
+    url: string | null;
+    handle: string | null;
+    label: string | null;
+    qrImage: SiteMediaImage | null;
+}
+
 export type SiteShellData = {
     schoolName: string;
     showHeaderSchoolName: boolean;
     logo: SiteMediaImage | null;
     tagline: string | null;
     footerText: string | null;
+    officeHours: string | null;
     contact: SiteContactInfo;
+    location: SiteLocation;
+    socialLinks: SiteSocialLink[];
 }

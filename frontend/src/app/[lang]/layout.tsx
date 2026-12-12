@@ -8,6 +8,7 @@ import {TooltipProvider} from "@/components/ui/tooltip";
 import {LOCALE_META, SUPPORTED_LANGUAGES} from "@/i18n/routing";
 import {hasLocale, NextIntlClientProvider} from "next-intl";
 import {notFound} from "next/navigation";
+import {DirectionProvider} from "@/components/ui/direction";
 
 export function generateStaticParams() {
     return SUPPORTED_LANGUAGES.map((language) => ({lang: language}));
@@ -42,13 +43,15 @@ export default async function RootLayout({children, params}: LayoutProps<'/[lang
         </head>
         <body id="top" className="flex min-h-svh flex-col antialiased">
         <ThemeInit/>
-        {/** Provider request.ts locale and i18n */}
-        <NextIntlClientProvider>
-            <TooltipProvider>
-                {children}
-                <ToasterHost/>
-            </TooltipProvider>
-        </NextIntlClientProvider>
+        <DirectionProvider direction={LOCALE_META[lang].dir}>
+            {/** Provider request.ts locale and i18n */}
+            <NextIntlClientProvider>
+                <TooltipProvider>
+                    {children}
+                    <ToasterHost/>
+                </TooltipProvider>
+            </NextIntlClientProvider>
+        </DirectionProvider>
         </body>
         </html>
     );

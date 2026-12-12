@@ -29,7 +29,7 @@ langora:
   dev:
     db:
       reset-on-startup: ${DEV_DB_RESET:false}
-      seed-enabled: ${DEV_DB_SEED:true}
+      seed-enabled: ${DEV_DB_SEED:false}
 
   bootstrap:
     super-admin:

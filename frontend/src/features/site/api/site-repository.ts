@@ -7,25 +7,27 @@ import {InvalidResponseError} from "@/lib/api/api-types";
 const FALLBACK_SITE_SHELL: SiteShellData = {
     schoolName: "Langora School",
     showHeaderSchoolName: true,
-    logo: {
-        url: "/langora.svg",
-        alt: "Logo",
-        width: 1256,
-        height: 1204
-    },
-    tagline: "Placeholder school tagline for layout and typography preview.",
-    footerText: `© ${new Date().getFullYear()} Demo School · Demo placeholder copyright`,
+    logo: null,
+    tagline: null,
+    footerText: null,
+    officeHours: null,
     contact: {
-        email: "contact@demo-school.example",
-        phone: "+00 000 000 000",
-        addressLine1: "Demo Street 00",
-        addressLine2: "Suite 00 (Demo Building)",
-        city: "Demo Location",
-        stateProvince: "Demo Region",
-        postalCode: "00000",
-        countryCode: "XX",
+        email: "",
+        phone: "",
+        addressLine1: "",
+        addressLine2: null,
+        city: "",
+        stateProvince: null,
+        postalCode: null,
+        countryCode: "",
         timezone: "UTC",
-    }
+    },
+    location: {
+        latitude: null,
+        longitude: null,
+        mapUrl: null,
+    },
+    socialLinks: [],
 }
 
 export function createSiteRepository(endpoint: SiteEndpoint) {

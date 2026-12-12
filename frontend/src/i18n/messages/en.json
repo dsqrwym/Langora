@@ -41,6 +41,51 @@
       "close": "Close navigation menu",
       "main": "Main navigation",
       "mobile": "Mobile navigation"
+    },
+    "social": {
+      "ariaLabel": "Social and contact channels",
+      "openExternal": "Open {name} in a new tab",
+      "viewContact": "View {name} contact details",
+      "popover": {
+        "scanOrCopy": "Scan the QR code or copy the ID",
+        "scanQr": "Scan the QR code below",
+        "copyHint": "Copy the ID below to connect",
+        "copy": "Copy ID",
+        "copied": "Copied",
+        "copiedToast": "Copied {name} ID",
+        "copyFailed": "Copy failed, please select and copy manually"
+      },
+      "platform": {
+        "WHATSAPP": "WhatsApp",
+        "TELEGRAM": "Telegram",
+        "FACEBOOK": "Facebook",
+        "INSTAGRAM": "Instagram",
+        "YOUTUBE": "YouTube",
+        "TIKTOK": "TikTok",
+        "WECHAT": "WeChat",
+        "XIAOHONGSHU": "Xiaohongshu",
+        "DOUYIN": "Douyin",
+        "LINE": "LINE",
+        "KAKAOTALK": "KakaoTalk",
+        "VK": "VK",
+        "WEBSITE": "Website",
+        "OTHER": "External link"
+      }
+    },
+    "footer": {
+      "nav": {
+        "title": "Explore"
+      },
+      "contact": {
+        "title": "Contact",
+        "hoursLabel": "Office hours"
+      },
+      "map": {
+        "title": "Location",
+        "loadMap": "Load interactive map",
+        "openExternal": "Open in Maps",
+        "iframeTitle": "Location map for {schoolName}"
+      }
     }
   },
   "auth": {

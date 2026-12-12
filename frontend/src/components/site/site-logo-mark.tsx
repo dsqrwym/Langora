@@ -12,7 +12,7 @@ export const DEFAULT_BRAND_LOGO: SiteMediaImage = {
     height: 602,
 };
 
-export type LogoMarkVariant = "header-compact" | "header-wide" | "drawer-wide";
+export type LogoMarkVariant = "header-compact" | "header-wide" | "drawer-wide" | "footer";
 
 type SiteLogoMarkProps = {
     logo: SiteMediaImage | null;
@@ -27,6 +27,7 @@ const IMAGE_SIZE_BY_VARIANT: Record<LogoMarkVariant, string> = {
     "header-compact": "h-9 w-auto max-w-24",
     "header-wide": "h-10 w-auto max-w-full",
     "drawer-wide": "h-10 w-auto max-w-full",
+    footer: "h-9 w-auto max-w-36",
 };
 
 export function SiteLogoMark(
