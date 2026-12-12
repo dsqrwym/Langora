@@ -1,6 +1,7 @@
 import {LoginForm} from "@/features/auth/components/login-form"
 import {UserRoundShield} from "lucide-react"
 import {RedirectIfAuthed} from "@/features/auth/components/redirect-if-authed";
+import {LoginParallaxMount} from "@/features/auth/components/login-parallax-mount";
 import {
     buildLoginPhotos,
     buildLoginPhotoScript,
@@ -29,27 +30,33 @@ export default async function AdminLoginPage() {
     return (
         <div className="grid min-h-svh flex-1 lg:grid-cols-2">
             <aside>
-                <figure className="relative hidden min-h-svh overflow-hidden bg-muted lg:block">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                <figure
+                    suppressHydrationWarning
+                    className="relative hidden min-h-svh overflow-hidden bg-muted bg-cover bg-center lg:block"
+                >
+                    <img-auto-parallax
                         id={LOGIN_PHOTO_ID}
                         src={fallback?.src}
+                        src-depth={fallback?.depthSrc}
                         alt={fallback?.alt ?? ""}
-                        fetchPriority="high" // "In most cases, you should use loading="eager" or fetchPriority="high" instead of preload." from next document
+                        fetchPriority="high"
+                        trigger="hover"
+                        trigger-target="document"
+                        strength="0.03"
+                        smoothing="300"
                         suppressHydrationWarning
                         className="absolute inset-0 size-full object-cover dark:brightness-[0.55] dark:saturate-[0.9]"
                     />
                     {/* 轻度压暗：玻璃板本身已经可读，这层只让照片下半部不刺眼 */}
                     <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-black/10 to-transparent"/>
+                        className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-black/10 to-transparent"
+                    />
                     <span
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-y-0 right-0 w-2 bg-linear-to-l from-background via-background/80 to-transparent"
                     />
-                    <figcaption
-                        className="absolute inset-x-6 bottom-6"
-                    >
+                    <figcaption className="absolute inset-x-6 bottom-6">
                         {/* 引文卡片全部用 JSX 正常渲染，服务端与客户端结构一致；首帧脚本只切换 hidden 属性（属性差异可被 suppress），不增删节点 */}
                         {quoted.map((photo, index) => (
                             photo.quote && (
@@ -73,6 +80,7 @@ export default async function AdminLoginPage() {
                         ))}
                     </figcaption>
                     <InlineScript id="login-photo-script" html={buildLoginPhotoScript(photos)}/>
+                    <LoginParallaxMount/>
                 </figure>
             </aside>
             <main className="flex flex-col gap-4 p-6 md:p-10">
