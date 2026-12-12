@@ -7,7 +7,7 @@ package org.dsqrwym.langora.infrastructure.jooq.tables.records;
 import java.time.Instant;
 
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfigurationTranslations;
-import org.jooq.Record2;
+import org.jooq.Record1;
 import org.jooq.impl.UpdatableRecordImpl;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -23,27 +23,10 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
 
     /**
      * Setter for
-     * <code>public.site_configuration_translations.site_configuration_id</code>.
-     */
-    public void setSiteConfigurationId(@NonNull Short value) {
-        set(0, value);
-    }
-
-    /**
-     * Getter for
-     * <code>public.site_configuration_translations.site_configuration_id</code>.
-     */
-    @NonNull
-    public Short getSiteConfigurationId() {
-        return (Short) get(0);
-    }
-
-    /**
-     * Setter for
      * <code>public.site_configuration_translations.locale_code</code>.
      */
     public void setLocaleCode(@NonNull String value) {
-        set(1, value);
+        set(0, value);
     }
 
     /**
@@ -52,7 +35,7 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
      */
     @NonNull
     public String getLocaleCode() {
-        return (String) get(1);
+        return (String) get(0);
     }
 
     /**
@@ -60,7 +43,7 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
      * <code>public.site_configuration_translations.school_name</code>.
      */
     public void setSchoolName(@NonNull String value) {
-        set(2, value);
+        set(1, value);
     }
 
     /**
@@ -69,38 +52,65 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
      */
     @NonNull
     public String getSchoolName() {
-        return (String) get(2);
+        return (String) get(1);
     }
 
     /**
      * Setter for <code>public.site_configuration_translations.tagline</code>.
+     * Short school motto (max 200 chars). / 学校简短标语（最多 200 字）。
      */
     public void setTagline(@Nullable String value) {
-        set(3, value);
+        set(2, value);
     }
 
     /**
      * Getter for <code>public.site_configuration_translations.tagline</code>.
+     * Short school motto (max 200 chars). / 学校简短标语（最多 200 字）。
      */
     @Nullable
     public String getTagline() {
+        return (String) get(2);
+    }
+
+    /**
+     * Setter for
+     * <code>public.site_configuration_translations.footer_text</code>. Optional
+     * free-form footer note without copyright symbol (max 200 chars). /
+     * 可选页脚附加说明，不含 ©（最多 200 字）。
+     */
+    public void setFooterText(@Nullable String value) {
+        set(3, value);
+    }
+
+    /**
+     * Getter for
+     * <code>public.site_configuration_translations.footer_text</code>. Optional
+     * free-form footer note without copyright symbol (max 200 chars). /
+     * 可选页脚附加说明，不含 ©（最多 200 字）。
+     */
+    @Nullable
+    public String getFooterText() {
         return (String) get(3);
     }
 
     /**
      * Setter for
-     * <code>public.site_configuration_translations.footer_text</code>.
+     * <code>public.site_configuration_translations.office_hours</code>. Short
+     * multi-line school/office hours in local time (max 200 chars, &lt;= 4
+     * lines). / 简短上课或接待时间，当地时间（最多 200 字，建议不超过 4 行）。
      */
-    public void setFooterText(@Nullable String value) {
+    public void setOfficeHours(@Nullable String value) {
         set(4, value);
     }
 
     /**
      * Getter for
-     * <code>public.site_configuration_translations.footer_text</code>.
+     * <code>public.site_configuration_translations.office_hours</code>. Short
+     * multi-line school/office hours in local time (max 200 chars, &lt;= 4
+     * lines). / 简短上课或接待时间，当地时间（最多 200 字，建议不超过 4 行）。
      */
     @Nullable
-    public String getFooterText() {
+    public String getOfficeHours() {
         return (String) get(4);
     }
 
@@ -156,8 +166,8 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
 
     @Override
     @NonNull
-    public Record2<Short, String> key() {
-        return (Record2) super.key();
+    public Record1<String> key() {
+        return (Record1) super.key();
     }
 
     // -------------------------------------------------------------------------
@@ -174,14 +184,14 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
     /**
      * Create a detached, initialised SiteConfigurationTranslationsRecord
      */
-    public SiteConfigurationTranslationsRecord(@NonNull Short siteConfigurationId, @NonNull String localeCode, @NonNull String schoolName, @Nullable String tagline, @Nullable String footerText, Instant createdAt, Instant updatedAt, Long version) {
+    public SiteConfigurationTranslationsRecord(@NonNull String localeCode, @NonNull String schoolName, @Nullable String tagline, @Nullable String footerText, @Nullable String officeHours, Instant createdAt, Instant updatedAt, Long version) {
         super(SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS);
 
-        setSiteConfigurationId(siteConfigurationId);
         setLocaleCode(localeCode);
         setSchoolName(schoolName);
         setTagline(tagline);
         setFooterText(footerText);
+        setOfficeHours(officeHours);
         setCreatedAt(createdAt);
         setUpdatedAt(updatedAt);
         setVersion(version);

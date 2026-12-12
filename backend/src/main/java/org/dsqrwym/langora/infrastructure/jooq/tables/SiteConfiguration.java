@@ -4,6 +4,7 @@
 package org.dsqrwym.langora.infrastructure.jooq.tables;
 
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Collection;
@@ -13,7 +14,6 @@ import org.dsqrwym.langora.infrastructure.jooq.Keys;
 import org.dsqrwym.langora.infrastructure.jooq.Public;
 import org.dsqrwym.langora.infrastructure.jooq.tables.Countries.CountriesPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.MediaAssets.MediaAssetsPath;
-import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfigurationTranslations.SiteConfigurationTranslationsPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLocales.SiteLocalesPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteConfigurationRecord;
 import org.jooq.Check;
@@ -80,6 +80,14 @@ public class SiteConfiguration extends TableImpl<SiteConfigurationRecord> {
     public final TableField<SiteConfigurationRecord, String> TIMEZONE = createField(DSL.name("timezone"), SQLDataType.VARCHAR(32).nullable(false), this, "");
 
     /**
+     * The column
+     * <code>public.site_configuration.show_header_school_name</code>. Whether
+     * to render school_name next to the logo in the site header. / 页头 Logo
+     * 旁是否显示校名。
+     */
+    public final TableField<SiteConfigurationRecord, Boolean> SHOW_HEADER_SCHOOL_NAME = createField(DSL.name("show_header_school_name"), SQLDataType.BOOLEAN.nullable(false).defaultValue(DSL.field(DSL.raw("true"), SQLDataType.BOOLEAN)), this, "Whether to render school_name next to the logo in the site header. / 页头 Logo 旁是否显示校名。");
+
+    /**
      * The column <code>public.site_configuration.public_email</code>.
      */
     public final TableField<SiteConfigurationRecord, String> PUBLIC_EMAIL = createField(DSL.name("public_email"), SQLDataType.VARCHAR(255).nullable(false), this, "");
@@ -115,16 +123,35 @@ public class SiteConfiguration extends TableImpl<SiteConfigurationRecord> {
 
     /**
      * The column <code>public.site_configuration.postal_code</code>. Postal or
-     * ZIP msg. / 邮政编码。
+     * ZIP code. / 邮政编码。
      */
-    public final TableField<SiteConfigurationRecord, String> POSTAL_CODE = createField(DSL.name("postal_code"), SQLDataType.VARCHAR(30).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "Postal or ZIP msg. / 邮政编码。");
+    public final TableField<SiteConfigurationRecord, String> POSTAL_CODE = createField(DSL.name("postal_code"), SQLDataType.VARCHAR(30).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "Postal or ZIP code. / 邮政编码。");
 
     /**
      * The column <code>public.site_configuration.country_code</code>. ISO
-     * 3166-1 alpha-2, references countries.msg. / ISO 3166-1 两字母代码，引用
-     * countries.msg。
+     * 3166-1 alpha-2, references countries.code. / ISO 3166-1 两字母代码，引用
+     * countries.code。
      */
-    public final TableField<SiteConfigurationRecord, String> COUNTRY_CODE = createField(DSL.name("country_code"), SQLDataType.CHAR(2).nullable(false), this, "ISO 3166-1 alpha-2, references countries.msg. / ISO 3166-1 两字母代码，引用 countries.msg。");
+    public final TableField<SiteConfigurationRecord, String> COUNTRY_CODE = createField(DSL.name("country_code"), SQLDataType.CHAR(2).nullable(false), this, "ISO 3166-1 alpha-2, references countries.code. / ISO 3166-1 两字母代码，引用 countries.code。");
+
+    /**
+     * The column <code>public.site_configuration.latitude</code>. Optional
+     * WGS-84 latitude for OSM embed map. / 可选 WGS-84 纬度，用于点击加载 OSM 地图。
+     */
+    public final TableField<SiteConfigurationRecord, BigDecimal> LATITUDE = createField(DSL.name("latitude"), SQLDataType.NUMERIC(9, 6).defaultValue(DSL.field(DSL.raw("NULL::numeric"), SQLDataType.NUMERIC)), this, "Optional WGS-84 latitude for OSM embed map. / 可选 WGS-84 纬度，用于点击加载 OSM 地图。");
+
+    /**
+     * The column <code>public.site_configuration.longitude</code>. Optional
+     * WGS-84 longitude for OSM embed map. / 可选 WGS-84 经度，用于点击加载 OSM 地图。
+     */
+    public final TableField<SiteConfigurationRecord, BigDecimal> LONGITUDE = createField(DSL.name("longitude"), SQLDataType.NUMERIC(9, 6).defaultValue(DSL.field(DSL.raw("NULL::numeric"), SQLDataType.NUMERIC)), this, "Optional WGS-84 longitude for OSM embed map. / 可选 WGS-84 经度，用于点击加载 OSM 地图。");
+
+    /**
+     * The column <code>public.site_configuration.map_url</code>. Optional
+     * custom https:// map URL overriding auto-generated OSM link. / 可选自定义
+     * https:// 地图外链，覆盖自动生成的 OSM 链接。
+     */
+    public final TableField<SiteConfigurationRecord, String> MAP_URL = createField(DSL.name("map_url"), SQLDataType.CLOB, this, "Optional custom https:// map URL overriding auto-generated OSM link. / 可选自定义 https:// 地图外链，覆盖自动生成的 OSM 链接。");
 
     /**
      * The column <code>public.site_configuration.logo</code>.
@@ -262,23 +289,14 @@ public class SiteConfiguration extends TableImpl<SiteConfigurationRecord> {
         return _mediaAssets;
     }
 
-    private transient SiteConfigurationTranslationsPath _siteConfigurationTranslations;
-
-    /**
-     * Get the implicit to-many join path to the
-     * <code>public.site_configuration_translations</code> table
-     */
-    public SiteConfigurationTranslationsPath siteConfigurationTranslations() {
-        if (_siteConfigurationTranslations == null)
-            _siteConfigurationTranslations = new SiteConfigurationTranslationsPath(this, null, Keys.SITE_CONFIGURATION_TRANSLATIONS__FK_SITE_CONFIGURATION_TRANSLATIONS_CONFIGURATION.getInverseKey());
-
-        return _siteConfigurationTranslations;
-    }
-
     @Override
     @NonNull
     public List<Check<SiteConfigurationRecord>> getChecks() {
         return Arrays.asList(
+            Internal.createCheck(this, DSL.name("ck_site_configuration_coordinates_pair"), "(((latitude IS NULL) = (longitude IS NULL)))", true),
+            Internal.createCheck(this, DSL.name("ck_site_configuration_latitude_range"), "(((latitude IS NULL) OR ((latitude >= ('-90'::integer)::numeric) AND (latitude <= (90)::numeric))))", true),
+            Internal.createCheck(this, DSL.name("ck_site_configuration_longitude_range"), "(((longitude IS NULL) OR ((longitude >= ('-180'::integer)::numeric) AND (longitude <= (180)::numeric))))", true),
+            Internal.createCheck(this, DSL.name("ck_site_configuration_map_url_https"), "(((map_url IS NULL) OR (map_url ~ '^https://'::text)))", true),
             Internal.createCheck(this, DSL.name("ck_site_configuration_public_email_not_blank"), "((btrim((public_email)::text) <> ''::text))", true),
             Internal.createCheck(this, DSL.name("ck_site_configuration_public_phone_not_blank"), "((btrim((public_phone)::text) <> ''::text))", true),
             Internal.createCheck(this, DSL.name("ck_site_configuration_singleton"), "((id = 1))", true),

@@ -4,6 +4,7 @@
 package org.dsqrwym.langora.infrastructure.jooq.tables.records;
 
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfiguration;
@@ -66,10 +67,30 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
     }
 
     /**
+     * Setter for
+     * <code>public.site_configuration.show_header_school_name</code>. Whether
+     * to render school_name next to the logo in the site header. / 页头 Logo
+     * 旁是否显示校名。
+     */
+    public void setShowHeaderSchoolName(Boolean value) {
+        set(3, value);
+    }
+
+    /**
+     * Getter for
+     * <code>public.site_configuration.show_header_school_name</code>. Whether
+     * to render school_name next to the logo in the site header. / 页头 Logo
+     * 旁是否显示校名。
+     */
+    public Boolean getShowHeaderSchoolName() {
+        return (Boolean) get(3);
+    }
+
+    /**
      * Setter for <code>public.site_configuration.public_email</code>.
      */
     public void setPublicEmail(@NonNull String value) {
-        set(3, value);
+        set(4, value);
     }
 
     /**
@@ -77,14 +98,14 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
      */
     @NonNull
     public String getPublicEmail() {
-        return (String) get(3);
+        return (String) get(4);
     }
 
     /**
      * Setter for <code>public.site_configuration.public_phone</code>.
      */
     public void setPublicPhone(@NonNull String value) {
-        set(4, value);
+        set(5, value);
     }
 
     /**
@@ -92,7 +113,7 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
      */
     @NonNull
     public String getPublicPhone() {
-        return (String) get(4);
+        return (String) get(5);
     }
 
     /**
@@ -100,7 +121,7 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
      * name and number. / 街道名与门牌号。
      */
     public void setAddressLine1(@NonNull String value) {
-        set(5, value);
+        set(6, value);
     }
 
     /**
@@ -109,7 +130,7 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
      */
     @NonNull
     public String getAddressLine1() {
-        return (String) get(5);
+        return (String) get(6);
     }
 
     /**
@@ -117,7 +138,7 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
      * Apartment, unit, floor, building. / 公寓、单元、楼层、楼栋。
      */
     public void setAddressLine2(@Nullable String value) {
-        set(6, value);
+        set(7, value);
     }
 
     /**
@@ -126,7 +147,7 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
      */
     @Nullable
     public String getAddressLine2() {
-        return (String) get(6);
+        return (String) get(7);
     }
 
     /**
@@ -134,7 +155,7 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
      * / 城市或地区。
      */
     public void setCity(@NonNull String value) {
-        set(7, value);
+        set(8, value);
     }
 
     /**
@@ -143,7 +164,7 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
      */
     @NonNull
     public String getCity() {
-        return (String) get(7);
+        return (String) get(8);
     }
 
     /**
@@ -151,7 +172,7 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
      * province or region. / 州、省或地区。
      */
     public void setStateProvince(@Nullable String value) {
-        set(8, value);
+        set(9, value);
     }
 
     /**
@@ -160,50 +181,103 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
      */
     @Nullable
     public String getStateProvince() {
-        return (String) get(8);
-    }
-
-    /**
-     * Setter for <code>public.site_configuration.postal_code</code>. Postal or
-     * ZIP msg. / 邮政编码。
-     */
-    public void setPostalCode(@Nullable String value) {
-        set(9, value);
-    }
-
-    /**
-     * Getter for <code>public.site_configuration.postal_code</code>. Postal or
-     * ZIP msg. / 邮政编码。
-     */
-    @Nullable
-    public String getPostalCode() {
         return (String) get(9);
     }
 
     /**
-     * Setter for <code>public.site_configuration.country_code</code>. ISO
-     * 3166-1 alpha-2, references countries.msg. / ISO 3166-1 两字母代码，引用
-     * countries.msg。
+     * Setter for <code>public.site_configuration.postal_code</code>. Postal or
+     * ZIP code. / 邮政编码。
      */
-    public void setCountryCode(@NonNull String value) {
+    public void setPostalCode(@Nullable String value) {
         set(10, value);
     }
 
     /**
+     * Getter for <code>public.site_configuration.postal_code</code>. Postal or
+     * ZIP code. / 邮政编码。
+     */
+    @Nullable
+    public String getPostalCode() {
+        return (String) get(10);
+    }
+
+    /**
+     * Setter for <code>public.site_configuration.country_code</code>. ISO
+     * 3166-1 alpha-2, references countries.code. / ISO 3166-1 两字母代码，引用
+     * countries.code。
+     */
+    public void setCountryCode(@NonNull String value) {
+        set(11, value);
+    }
+
+    /**
      * Getter for <code>public.site_configuration.country_code</code>. ISO
-     * 3166-1 alpha-2, references countries.msg. / ISO 3166-1 两字母代码，引用
-     * countries.msg。
+     * 3166-1 alpha-2, references countries.code. / ISO 3166-1 两字母代码，引用
+     * countries.code。
      */
     @NonNull
     public String getCountryCode() {
-        return (String) get(10);
+        return (String) get(11);
+    }
+
+    /**
+     * Setter for <code>public.site_configuration.latitude</code>. Optional
+     * WGS-84 latitude for OSM embed map. / 可选 WGS-84 纬度，用于点击加载 OSM 地图。
+     */
+    public void setLatitude(@Nullable BigDecimal value) {
+        set(12, value);
+    }
+
+    /**
+     * Getter for <code>public.site_configuration.latitude</code>. Optional
+     * WGS-84 latitude for OSM embed map. / 可选 WGS-84 纬度，用于点击加载 OSM 地图。
+     */
+    @Nullable
+    public BigDecimal getLatitude() {
+        return (BigDecimal) get(12);
+    }
+
+    /**
+     * Setter for <code>public.site_configuration.longitude</code>. Optional
+     * WGS-84 longitude for OSM embed map. / 可选 WGS-84 经度，用于点击加载 OSM 地图。
+     */
+    public void setLongitude(@Nullable BigDecimal value) {
+        set(13, value);
+    }
+
+    /**
+     * Getter for <code>public.site_configuration.longitude</code>. Optional
+     * WGS-84 longitude for OSM embed map. / 可选 WGS-84 经度，用于点击加载 OSM 地图。
+     */
+    @Nullable
+    public BigDecimal getLongitude() {
+        return (BigDecimal) get(13);
+    }
+
+    /**
+     * Setter for <code>public.site_configuration.map_url</code>. Optional
+     * custom https:// map URL overriding auto-generated OSM link. / 可选自定义
+     * https:// 地图外链，覆盖自动生成的 OSM 链接。
+     */
+    public void setMapUrl(@Nullable String value) {
+        set(14, value);
+    }
+
+    /**
+     * Getter for <code>public.site_configuration.map_url</code>. Optional
+     * custom https:// map URL overriding auto-generated OSM link. / 可选自定义
+     * https:// 地图外链，覆盖自动生成的 OSM 链接。
+     */
+    @Nullable
+    public String getMapUrl() {
+        return (String) get(14);
     }
 
     /**
      * Setter for <code>public.site_configuration.logo</code>.
      */
     public void setLogo(@Nullable Long value) {
-        set(11, value);
+        set(15, value);
     }
 
     /**
@@ -211,49 +285,49 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
      */
     @Nullable
     public Long getLogo() {
-        return (Long) get(11);
+        return (Long) get(15);
     }
 
     /**
      * Setter for <code>public.site_configuration.created_at</code>.
      */
     public void setCreatedAt(Instant value) {
-        set(12, value);
+        set(16, value);
     }
 
     /**
      * Getter for <code>public.site_configuration.created_at</code>.
      */
     public Instant getCreatedAt() {
-        return (Instant) get(12);
+        return (Instant) get(16);
     }
 
     /**
      * Setter for <code>public.site_configuration.updated_at</code>.
      */
     public void setUpdatedAt(Instant value) {
-        set(13, value);
+        set(17, value);
     }
 
     /**
      * Getter for <code>public.site_configuration.updated_at</code>.
      */
     public Instant getUpdatedAt() {
-        return (Instant) get(13);
+        return (Instant) get(17);
     }
 
     /**
      * Setter for <code>public.site_configuration.version</code>.
      */
     public void setVersion(Long value) {
-        set(14, value);
+        set(18, value);
     }
 
     /**
      * Getter for <code>public.site_configuration.version</code>.
      */
     public Long getVersion() {
-        return (Long) get(14);
+        return (Long) get(18);
     }
 
     // -------------------------------------------------------------------------
@@ -280,12 +354,13 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
     /**
      * Create a detached, initialised SiteConfigurationRecord
      */
-    public SiteConfigurationRecord(Short id, @NonNull String defaultLocaleCode, @NonNull String timezone, @NonNull String publicEmail, @NonNull String publicPhone, @NonNull String addressLine1, @Nullable String addressLine2, @NonNull String city, @Nullable String stateProvince, @Nullable String postalCode, @NonNull String countryCode, @Nullable Long logo, Instant createdAt, Instant updatedAt, Long version) {
+    public SiteConfigurationRecord(Short id, @NonNull String defaultLocaleCode, @NonNull String timezone, Boolean showHeaderSchoolName, @NonNull String publicEmail, @NonNull String publicPhone, @NonNull String addressLine1, @Nullable String addressLine2, @NonNull String city, @Nullable String stateProvince, @Nullable String postalCode, @NonNull String countryCode, @Nullable BigDecimal latitude, @Nullable BigDecimal longitude, @Nullable String mapUrl, @Nullable Long logo, Instant createdAt, Instant updatedAt, Long version) {
         super(SiteConfiguration.SITE_CONFIGURATION);
 
         setId(id);
         setDefaultLocaleCode(defaultLocaleCode);
         setTimezone(timezone);
+        setShowHeaderSchoolName(showHeaderSchoolName);
         setPublicEmail(publicEmail);
         setPublicPhone(publicPhone);
         setAddressLine1(addressLine1);
@@ -294,6 +369,9 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
         setStateProvince(stateProvince);
         setPostalCode(postalCode);
         setCountryCode(countryCode);
+        setLatitude(latitude);
+        setLongitude(longitude);
+        setMapUrl(mapUrl);
         setLogo(logo);
         setCreatedAt(createdAt);
         setUpdatedAt(updatedAt);

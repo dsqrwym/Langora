@@ -32,6 +32,7 @@ declare const messages: {
     "title": "后台"
   },
   "site": {
+    "skipToContent": "跳到主要内容",
     "nav": {
       "home": "首页",
       "courses": "课程",
@@ -43,6 +44,51 @@ declare const messages: {
       "close": "关闭导航菜单",
       "main": "主导航",
       "mobile": "移动端导航"
+    },
+    "social": {
+      "ariaLabel": "社交与联络渠道",
+      "openExternal": "在新窗口打开 {name}",
+      "viewContact": "查看 {name} 联系方式",
+      "popover": {
+        "scanOrCopy": "扫描二维码或复制账号添加",
+        "scanQr": "扫描下方二维码添加",
+        "copyHint": "复制下方账号信息添加",
+        "copy": "复制账号",
+        "copied": "已复制",
+        "copiedToast": "已复制 {name} 账号",
+        "copyFailed": "复制失败，请手动选中复制"
+      },
+      "platform": {
+        "WHATSAPP": "WhatsApp",
+        "TELEGRAM": "Telegram",
+        "FACEBOOK": "Facebook",
+        "INSTAGRAM": "Instagram",
+        "YOUTUBE": "YouTube",
+        "TIKTOK": "TikTok",
+        "WECHAT": "微信",
+        "XIAOHONGSHU": "小红书",
+        "DOUYIN": "抖音",
+        "LINE": "LINE",
+        "KAKAOTALK": "KakaoTalk",
+        "VK": "VK",
+        "WEBSITE": "官方网站",
+        "OTHER": "外部链接"
+      }
+    },
+    "footer": {
+      "nav": {
+        "title": "探索"
+      },
+      "contact": {
+        "title": "联系我们",
+        "hoursLabel": "开放与接待时间"
+      },
+      "map": {
+        "title": "到校位置",
+        "loadMap": "点击加载交互地图",
+        "openExternal": "在地图中查看",
+        "iframeTitle": "{schoolName} 位置地图"
+      }
     }
   },
   "auth": {

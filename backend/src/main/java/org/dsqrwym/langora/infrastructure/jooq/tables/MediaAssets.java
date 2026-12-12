@@ -19,6 +19,7 @@ import org.dsqrwym.langora.infrastructure.jooq.tables.MediaAssetTranslations.Med
 import org.dsqrwym.langora.infrastructure.jooq.tables.Pages.PagesPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.Programs.ProgramsPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfiguration.SiteConfigurationPath;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinks.SiteLinksPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLocales.SiteLocalesPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.MediaAssetsRecord;
 import org.jooq.Check;
@@ -306,6 +307,19 @@ public class MediaAssets extends TableImpl<MediaAssetsRecord> {
             _siteConfiguration = new SiteConfigurationPath(this, null, Keys.SITE_CONFIGURATION__FK_SITE_CONFIGURATION_LOGO.getInverseKey());
 
         return _siteConfiguration;
+    }
+
+    private transient SiteLinksPath _siteLinks;
+
+    /**
+     * Get the implicit to-many join path to the <code>public.site_links</code>
+     * table
+     */
+    public SiteLinksPath siteLinks() {
+        if (_siteLinks == null)
+            _siteLinks = new SiteLinksPath(this, null, Keys.SITE_LINKS__FK_SITE_LINKS_QR_MEDIA.getInverseKey());
+
+        return _siteLinks;
     }
 
     /**

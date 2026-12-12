@@ -27,6 +27,8 @@ import org.dsqrwym.langora.infrastructure.jooq.tables.ProgramTranslations;
 import org.dsqrwym.langora.infrastructure.jooq.tables.Programs;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfiguration;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfigurationTranslations;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinkTranslations;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinks;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLocales;
 import org.jooq.Catalog;
 import org.jooq.Table;
@@ -151,6 +153,17 @@ public class Public extends SchemaImpl {
     public final SiteConfigurationTranslations SITE_CONFIGURATION_TRANSLATIONS = SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS;
 
     /**
+     * The table <code>public.site_link_translations</code>.
+     */
+    public final SiteLinkTranslations SITE_LINK_TRANSLATIONS = SiteLinkTranslations.SITE_LINK_TRANSLATIONS;
+
+    /**
+     * School social and contact channels displayed in the site footer. /
+     * 页脚展示的学校社交与联络渠道。
+     */
+    public final SiteLinks SITE_LINKS = SiteLinks.SITE_LINKS;
+
+    /**
      * The table <code>public.site_locales</code>.
      */
     public final SiteLocales SITE_LOCALES = SiteLocales.SITE_LOCALES;
@@ -193,6 +206,8 @@ public class Public extends SchemaImpl {
             Programs.PROGRAMS,
             SiteConfiguration.SITE_CONFIGURATION,
             SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS,
+            SiteLinkTranslations.SITE_LINK_TRANSLATIONS,
+            SiteLinks.SITE_LINKS,
             SiteLocales.SITE_LOCALES
         );
     }

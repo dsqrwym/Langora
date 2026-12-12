@@ -5,6 +5,10 @@ import org.dsqrwym.langora.auth.admin.service.AuthAdminService;
 import org.dsqrwym.langora.auth.jwt.JwtTokenService;
 import org.dsqrwym.langora.auth.jwt.UserJwtPayload;
 import org.dsqrwym.langora.infrastructure.bootstrap.SuperAdminBootstrapRunner;
+import org.dsqrwym.langora.site.dto.SiteContactDto;
+import org.dsqrwym.langora.site.dto.SiteDto;
+import org.dsqrwym.langora.site.dto.SiteLocation;
+import org.dsqrwym.langora.site.service.SiteService;
 import org.junit.jupiter.api.Test;
 import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +30,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -57,6 +62,8 @@ class SecurityConfigWebTest {
     private SuperAdminBootstrapRunner superAdminBootstrapRunner;
     @MockitoBean
     private AuthAdminService authAdminService;
+    @MockitoBean
+    private SiteService siteService;
 
     @Test
     void anonymousProtectedEndpointReturnsUnifiedAccessTokenError() throws Exception {
@@ -72,6 +79,51 @@ class SecurityConfigWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("OK"))
                 .andExpect(jsonPath("$.data.enabled").isBoolean());
+    }
+
+    @Test
+    void publicSiteEndpointIsAccessibleWithoutToken() throws Exception {
+        final SiteDto dto = new SiteDto(
+                "朗语社周末中文学校",
+                true,
+                null,
+                null,
+                null,
+                null,
+                new SiteContactDto(
+                        "hello@demo-school.example.org",
+                        "+34 000 000 000",
+                        "Calle de la Brisa 18",
+                        null,
+                        "Madrid",
+                        null,
+                        "28000",
+                        "ES",
+                        "Europe/Madrid"
+                ),
+                new SiteLocation(null, null, null),
+                List.of()
+        );
+        given(siteService.getSiteData("zh")).willReturn(dto);
+
+        mockMvc.perform(get("/public/site").param("lang", "zh"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("OK"))
+                .andExpect(jsonPath("$.data.schoolName").value("朗语社周末中文学校"));
+    }
+
+    @Test
+    void postPublicSiteRemainsProtected() throws Exception {
+        mockMvc.perform(post("/public/site"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTH_ACCESS_TOKEN_INVALID"));
+    }
+
+    @Test
+    void unknownPublicEndpointRemainsProtected() throws Exception {
+        mockMvc.perform(get("/public/unknown"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTH_ACCESS_TOKEN_INVALID"));
     }
 
     @Test

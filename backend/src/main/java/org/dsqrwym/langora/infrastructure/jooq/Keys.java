@@ -24,6 +24,8 @@ import org.dsqrwym.langora.infrastructure.jooq.tables.ProgramTranslations;
 import org.dsqrwym.langora.infrastructure.jooq.tables.Programs;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfiguration;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfigurationTranslations;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinkTranslations;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinks;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLocales;
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.AdminUserSessionsRecord;
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.AdminUsersRecord;
@@ -45,6 +47,8 @@ import org.dsqrwym.langora.infrastructure.jooq.tables.records.ProgramTranslation
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.ProgramsRecord;
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteConfigurationRecord;
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteConfigurationTranslationsRecord;
+import org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteLinkTranslationsRecord;
+import org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteLinksRecord;
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteLocalesRecord;
 import org.jooq.ForeignKey;
 import org.jooq.TableField;
@@ -93,7 +97,9 @@ public class Keys {
     public static final UniqueKey<ProgramTranslationsRecord> UQ_PROGRAM_TRANSLATIONS_LOCALE_SLUG = Internal.createUniqueKey(ProgramTranslations.PROGRAM_TRANSLATIONS, DSL.name("uq_program_translations_locale_slug"), new TableField[] { ProgramTranslations.PROGRAM_TRANSLATIONS.LOCALE_CODE, ProgramTranslations.PROGRAM_TRANSLATIONS.SLUG }, true);
     public static final UniqueKey<ProgramsRecord> PROGRAMS_PKEY = Internal.createUniqueKey(Programs.PROGRAMS, DSL.name("programs_pkey"), new TableField[] { Programs.PROGRAMS.ID }, true);
     public static final UniqueKey<SiteConfigurationRecord> SITE_CONFIGURATION_PKEY = Internal.createUniqueKey(SiteConfiguration.SITE_CONFIGURATION, DSL.name("site_configuration_pkey"), new TableField[] { SiteConfiguration.SITE_CONFIGURATION.ID }, true);
-    public static final UniqueKey<SiteConfigurationTranslationsRecord> PK_SITE_CONFIGURATION_TRANSLATIONS = Internal.createUniqueKey(SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS, DSL.name("pk_site_configuration_translations"), new TableField[] { SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS.SITE_CONFIGURATION_ID, SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS.LOCALE_CODE }, true);
+    public static final UniqueKey<SiteConfigurationTranslationsRecord> SITE_CONFIGURATION_TRANSLATIONS_PKEY = Internal.createUniqueKey(SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS, DSL.name("site_configuration_translations_pkey"), new TableField[] { SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS.LOCALE_CODE }, true);
+    public static final UniqueKey<SiteLinkTranslationsRecord> PK_SITE_LINK_TRANSLATIONS = Internal.createUniqueKey(SiteLinkTranslations.SITE_LINK_TRANSLATIONS, DSL.name("pk_site_link_translations"), new TableField[] { SiteLinkTranslations.SITE_LINK_TRANSLATIONS.SITE_LINK_ID, SiteLinkTranslations.SITE_LINK_TRANSLATIONS.LOCALE_CODE }, true);
+    public static final UniqueKey<SiteLinksRecord> SITE_LINKS_PKEY = Internal.createUniqueKey(SiteLinks.SITE_LINKS, DSL.name("site_links_pkey"), new TableField[] { SiteLinks.SITE_LINKS.ID }, true);
     public static final UniqueKey<SiteLocalesRecord> SITE_LOCALES_PKEY = Internal.createUniqueKey(SiteLocales.SITE_LOCALES, DSL.name("site_locales_pkey"), new TableField[] { SiteLocales.SITE_LOCALES.LOCALE_CODE }, true);
 
     // -------------------------------------------------------------------------
@@ -136,6 +142,8 @@ public class Keys {
     public static final ForeignKey<SiteConfigurationRecord, CountriesRecord> SITE_CONFIGURATION__FK_SITE_CONFIGURATION_COUNTRY = Internal.createForeignKey(SiteConfiguration.SITE_CONFIGURATION, DSL.name("fk_site_configuration_country"), new TableField[] { SiteConfiguration.SITE_CONFIGURATION.COUNTRY_CODE }, Keys.COUNTRIES_PKEY, new TableField[] { Countries.COUNTRIES.CODE }, true, ForeignKeyRule.RESTRICT, ForeignKeyRule.NO_ACTION);
     public static final ForeignKey<SiteConfigurationRecord, SiteLocalesRecord> SITE_CONFIGURATION__FK_SITE_CONFIGURATION_DEFAULT_LOCALE = Internal.createForeignKey(SiteConfiguration.SITE_CONFIGURATION, DSL.name("fk_site_configuration_default_locale"), new TableField[] { SiteConfiguration.SITE_CONFIGURATION.DEFAULT_LOCALE_CODE }, Keys.SITE_LOCALES_PKEY, new TableField[] { SiteLocales.SITE_LOCALES.LOCALE_CODE }, true, ForeignKeyRule.RESTRICT, ForeignKeyRule.NO_ACTION);
     public static final ForeignKey<SiteConfigurationRecord, MediaAssetsRecord> SITE_CONFIGURATION__FK_SITE_CONFIGURATION_LOGO = Internal.createForeignKey(SiteConfiguration.SITE_CONFIGURATION, DSL.name("fk_site_configuration_logo"), new TableField[] { SiteConfiguration.SITE_CONFIGURATION.LOGO }, Keys.MEDIA_ASSETS_PKEY, new TableField[] { MediaAssets.MEDIA_ASSETS.ID }, true, ForeignKeyRule.SET_NULL, ForeignKeyRule.NO_ACTION);
-    public static final ForeignKey<SiteConfigurationTranslationsRecord, SiteConfigurationRecord> SITE_CONFIGURATION_TRANSLATIONS__FK_SITE_CONFIGURATION_TRANSLATIONS_CONFIGURATION = Internal.createForeignKey(SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS, DSL.name("fk_site_configuration_translations_configuration"), new TableField[] { SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS.SITE_CONFIGURATION_ID }, Keys.SITE_CONFIGURATION_PKEY, new TableField[] { SiteConfiguration.SITE_CONFIGURATION.ID }, true, ForeignKeyRule.CASCADE, ForeignKeyRule.NO_ACTION);
     public static final ForeignKey<SiteConfigurationTranslationsRecord, SiteLocalesRecord> SITE_CONFIGURATION_TRANSLATIONS__FK_SITE_CONFIGURATION_TRANSLATIONS_LOCALE = Internal.createForeignKey(SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS, DSL.name("fk_site_configuration_translations_locale"), new TableField[] { SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS.LOCALE_CODE }, Keys.SITE_LOCALES_PKEY, new TableField[] { SiteLocales.SITE_LOCALES.LOCALE_CODE }, true, ForeignKeyRule.RESTRICT, ForeignKeyRule.NO_ACTION);
+    public static final ForeignKey<SiteLinkTranslationsRecord, SiteLinksRecord> SITE_LINK_TRANSLATIONS__FK_SITE_LINK_TRANSLATIONS_LINK = Internal.createForeignKey(SiteLinkTranslations.SITE_LINK_TRANSLATIONS, DSL.name("fk_site_link_translations_link"), new TableField[] { SiteLinkTranslations.SITE_LINK_TRANSLATIONS.SITE_LINK_ID }, Keys.SITE_LINKS_PKEY, new TableField[] { SiteLinks.SITE_LINKS.ID }, true, ForeignKeyRule.CASCADE, ForeignKeyRule.NO_ACTION);
+    public static final ForeignKey<SiteLinkTranslationsRecord, SiteLocalesRecord> SITE_LINK_TRANSLATIONS__FK_SITE_LINK_TRANSLATIONS_LOCALE = Internal.createForeignKey(SiteLinkTranslations.SITE_LINK_TRANSLATIONS, DSL.name("fk_site_link_translations_locale"), new TableField[] { SiteLinkTranslations.SITE_LINK_TRANSLATIONS.LOCALE_CODE }, Keys.SITE_LOCALES_PKEY, new TableField[] { SiteLocales.SITE_LOCALES.LOCALE_CODE }, true, ForeignKeyRule.RESTRICT, ForeignKeyRule.NO_ACTION);
+    public static final ForeignKey<SiteLinksRecord, MediaAssetsRecord> SITE_LINKS__FK_SITE_LINKS_QR_MEDIA = Internal.createForeignKey(SiteLinks.SITE_LINKS, DSL.name("fk_site_links_qr_media"), new TableField[] { SiteLinks.SITE_LINKS.QR_MEDIA_ID }, Keys.MEDIA_ASSETS_PKEY, new TableField[] { MediaAssets.MEDIA_ASSETS.ID }, true, ForeignKeyRule.RESTRICT, ForeignKeyRule.NO_ACTION);
 }
