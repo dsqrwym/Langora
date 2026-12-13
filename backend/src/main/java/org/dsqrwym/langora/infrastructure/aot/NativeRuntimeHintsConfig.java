@@ -248,6 +248,10 @@ public class NativeRuntimeHintsConfig {
             "org.dsqrwym.langora.site.dto.SiteLocation",
             "org.dsqrwym.langora.site.dto.SiteMediaImageDto",
             "org.dsqrwym.langora.site.dto.SiteSocialLinkDto",
+            "org.dsqrwym.langora.site.repository.SiteRepository$LocalizedTextRow",
+            "org.dsqrwym.langora.site.repository.SiteRepository$SiteConfigTranslationRow",
+            "org.dsqrwym.langora.site.repository.SiteRepository$SiteLinkSnapshotRow",
+            "org.dsqrwym.langora.site.repository.SiteRepository$SiteSnapshotRow",
     };
 
     private static final MemberCategory[] FULL_MEMBER_ACCESS = {
@@ -285,7 +289,8 @@ public class NativeRuntimeHintsConfig {
             for (final String enumType : JOOQ_GENERATED_ENUM_TYPES)
                 hints.reflection().registerType(
                         TypeReference.of(enumType),
-                        MemberCategory.INVOKE_PUBLIC_METHODS
+                        MemberCategory.INVOKE_PUBLIC_METHODS,
+                        MemberCategory.ACCESS_DECLARED_FIELDS
                 );
 
             // Hibernate Validator instantiates these through their (declared) no-arg constructor.

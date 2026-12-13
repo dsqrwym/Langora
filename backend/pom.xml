@@ -82,6 +82,12 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Caffeine local cache -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
         <!-- Redis 仅 store=redis 时需要；编译期需要，因为 Redis 实现引用了 StringRedisTemplate -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
