@@ -1,6 +1,7 @@
 package org.dsqrwym.langora.site.service;
 
 import lombok.RequiredArgsConstructor;
+import org.dsqrwym.langora.infrastructure.cache.PublicContentCache;
 import org.dsqrwym.langora.infrastructure.web.exception.NotFoundException;
 import org.dsqrwym.langora.site.dto.*;
 import org.dsqrwym.langora.site.repository.SiteRepository;
@@ -12,13 +13,22 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class SiteService {
+    public static final String SITE_CACHE_NAMESPACE = "site";
+    private static final String SITE_SNAPSHOT_KEY = "snapshot";
     private final SiteRepository repository;
+    private final PublicContentCache publicContentCache;
 
     public SiteDto getSiteData(@Nullable String lang) {
-        final SiteRepository.SiteSnapshotRow snapshot = repository.getSiteSnapshot()
-                .orElseThrow(NotFoundException::new);
+        final SiteRepository.SiteSnapshotRow snapshot = publicContentCache.getOrLoad(
+                SITE_CACHE_NAMESPACE,
+                SITE_SNAPSHOT_KEY,
+                SiteRepository.SiteSnapshotRow.class,
+                () -> repository.getSiteSnapshot()
+                        .filter(row -> !row.translations().isEmpty())
+                        .orElse(null)
+        );
 
-        if (snapshot.translations().isEmpty()) {
+        if (snapshot == null) {
             throw new NotFoundException();
         }
 

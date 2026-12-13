@@ -1,5 +1,6 @@
 package org.dsqrwym.langora.site.service;
 
+import org.dsqrwym.langora.infrastructure.cache.store.CaffeinePublicContentCache;
 import org.dsqrwym.langora.infrastructure.jooq.enums.SiteLinkPlatform;
 import org.dsqrwym.langora.infrastructure.web.exception.NotFoundException;
 import org.dsqrwym.langora.site.dto.SiteDto;
@@ -8,13 +9,14 @@ import org.dsqrwym.langora.site.repository.SiteRepository.LocalizedTextRow;
 import org.dsqrwym.langora.site.repository.SiteRepository.SiteConfigTranslationRow;
 import org.dsqrwym.langora.site.repository.SiteRepository.SiteLinkSnapshotRow;
 import org.dsqrwym.langora.site.repository.SiteRepository.SiteSnapshotRow;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,6 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class SiteServiceTest {
@@ -31,8 +35,14 @@ class SiteServiceTest {
     @Mock
     private SiteRepository repository;
 
-    @InjectMocks
+    private CaffeinePublicContentCache cache;
     private SiteService siteService;
+
+    @BeforeEach
+    void setUp() {
+        cache = new CaffeinePublicContentCache(Duration.ofSeconds(60), 100);
+        siteService = new SiteService(repository, cache);
+    }
 
     @Test
     void returnsRequestedLocaleTranslationAndNestedLocalizedFields() {
@@ -55,7 +65,7 @@ class SiteServiceTest {
         assertNull(dto.location().mapUrl());
 
         assertEquals(2, dto.socialLinks().size());
-        assertEquals("WECHAT", dto.socialLinks().get(0).platform());
+        assertEquals("WECHAT", dto.socialLinks().getFirst().platform());
         assertNotNull(dto.socialLinks().get(0).qrImage());
         assertEquals("QR WeChat", dto.socialLinks().get(0).qrImage().alt());
         assertEquals("Calendario escolar", dto.socialLinks().get(1).label());
@@ -128,6 +138,32 @@ class SiteServiceTest {
 
         given(repository.getSiteSnapshot()).willReturn(Optional.of(sampleSnapshot("zh", List.of())));
         assertThrows(NotFoundException.class, () -> siteService.getSiteData("zh"));
+    }
+
+    @Test
+    void differentLanguagesShareSingleCachedSnapshotAndReloadAfterEviction() {
+        given(repository.getSiteSnapshot()).willReturn(Optional.of(sampleSnapshot("zh", sampleTranslations())));
+
+        assertEquals("朗语社周末中文学校", siteService.getSiteData("zh").schoolName());
+        assertEquals("Escuela de Chino Langora", siteService.getSiteData("es").schoolName());
+        assertEquals("Langora Weekend Chinese School", siteService.getSiteData("en").schoolName());
+        assertEquals("朗语社周末中文学校", siteService.getSiteData("fr").schoolName());
+        verify(repository, times(1)).getSiteSnapshot();
+
+        cache.evictNamespace(SiteService.SITE_CACHE_NAMESPACE);
+        assertEquals("朗语社周末中文学校", siteService.getSiteData("zh").schoolName());
+        verify(repository, times(2)).getSiteSnapshot();
+    }
+
+    @Test
+    void doesNotCacheMissingSiteSnapshot() {
+        given(repository.getSiteSnapshot())
+                .willReturn(Optional.empty())
+                .willReturn(Optional.of(sampleSnapshot("zh", sampleTranslations())));
+
+        assertThrows(NotFoundException.class, () -> siteService.getSiteData("zh"));
+        assertEquals("朗语社周末中文学校", siteService.getSiteData("zh").schoolName());
+        verify(repository, times(2)).getSiteSnapshot();
     }
 
     private static List<SiteConfigTranslationRow> sampleTranslations() {

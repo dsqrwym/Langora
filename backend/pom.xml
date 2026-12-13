@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.2.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>org.dsqrwym</groupId>
@@ -33,13 +33,8 @@
         <resilience4j.version>2.4.0</resilience4j.version>
         <!-- 1.x retains the org.testcontainers.containers.* API used by the integration tests. -->
         <testcontainers.version>1.21.4</testcontainers.version>
-        <!-- Boot 4.1.1 pins Tomcat 11.0.24; the 11.0.25 line fixes CVE-2026-65637/65182/65905/68525. -->
-        <tomcat.version>11.0.27</tomcat.version>
         <!-- Boot pins 42.7.13; 42.7.14 fixes CVE-2026-107314 and CVE-2026-107315. -->
         <postgresql.version>42.7.14</postgresql.version>
-        <!-- Boot pins 1.5.38, the last 1.5 release. CVE-2026-19880 is fixed in 1.6.3 and the incomplete
-             fix (CVE-2026-104721) in 1.6.5, so the 1.6.x line is required. 1.6.0 already targets SLF4J 2.0.18. -->
-        <logback.version>1.6.6</logback.version>
     </properties>
 
     <dependencyManagement>
@@ -82,6 +77,12 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Caffeine local cache -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
         <!-- Redis 仅 store=redis 时需要；编译期需要，因为 Redis 实现引用了 StringRedisTemplate -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
