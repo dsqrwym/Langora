@@ -3,7 +3,7 @@ package org.dsqrwym.langora.infrastructure.security.login;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.dsqrwym.langora.infrastructure.security.login.store.LoginAttemptStore;
-import org.dsqrwym.langora.infrastructure.util.TextUtils;
+import org.dsqrwym.langora.infrastructure.web.ClientIpResolver;
 import org.dsqrwym.langora.infrastructure.web.exception.RateLimitedException;
 
 /**
@@ -65,6 +65,6 @@ public class LoginAttemptService {
      * null/空白统一成 unknown，避免 "ip:null" 和 "ip:" 变成两个独立的计数器。
      */
     private static String ipKey(String ip) {
-        return IP_KEY_PREFIX + (TextUtils.defaultIfBlank(ip, "unknown"));
+        return IP_KEY_PREFIX + ClientIpResolver.toBucketKey(ip);
     }
 }

@@ -15,12 +15,12 @@ import org.dsqrwym.langora.auth.service.AuthCsrfService;
 import org.dsqrwym.langora.infrastructure.util.DeviceNameResolver;
 import org.dsqrwym.langora.infrastructure.util.TextUtils;
 import org.dsqrwym.langora.infrastructure.web.ApiResponse;
+import org.dsqrwym.langora.infrastructure.web.ClientIpResolver;
 import org.dsqrwym.langora.infrastructure.web.ErrorCode;
 import org.dsqrwym.langora.infrastructure.web.exception.ForbiddenException;
 import org.dsqrwym.langora.infrastructure.web.exception.UnauthorizedException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -43,7 +43,7 @@ public class AuthAdminController {
                 500
         );
 
-        LoginResponseDto response = authAdminService.login(loginRequestDto, req.getRemoteAddr(), userAgent, DeviceNameResolver.resolveFromUserAgent(userAgent));
+        LoginResponseDto response = authAdminService.login(loginRequestDto, ClientIpResolver.forAudit(req), userAgent, DeviceNameResolver.resolveFromUserAgent(userAgent));
 
         cookieService.attachAuthCookies(res, response.getRefreshToken());
         // In webs do not need to return refresh token in JSON
@@ -85,7 +85,7 @@ public class AuthAdminController {
 
         try {
             RefreshTokenResponse response = authAdminService.refreshToken(
-                    refreshToken, req.getRemoteAddr(), userAgent);
+                    refreshToken, ClientIpResolver.forAudit(req), userAgent);
 
             cookieService.attachAuthCookies(res, response.getRefreshToken());
             response.setRefreshToken(null);
@@ -110,7 +110,7 @@ public class AuthAdminController {
 
         authAdminService.logout(
                 payload.sessionId(), payload.userId(), payload.username(),
-                req.getRemoteAddr(), userAgent);
+                ClientIpResolver.forAudit(req), userAgent);
 
         cookieService.clearAuthCookies(res);
         return ApiResponse.ok(null);
