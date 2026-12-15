@@ -28,39 +28,21 @@
     </scm>
 
     <properties>
-        <!-- Source/target 21: the bytecode stays runnable on any JDK 21+, including the JDK 25 LTS runtime. -->
+        <!-- Source/target 21: the bytecode stays runnable on any JDK 21+ -->
         <java.version>21</java.version>
         <resilience4j.version>2.4.0</resilience4j.version>
         <!-- 1.x retains the org.testcontainers.containers.* API used by the integration tests. -->
         <testcontainers.version>1.21.4</testcontainers.version>
-        <!-- Boot pins 42.7.13; 42.7.14 fixes CVE-2026-107314 and CVE-2026-107315. -->
-        <postgresql.version>42.7.14</postgresql.version>
+        <tomcat.version>11.0.30</tomcat.version>
+        <netty.version>4.2.22.Final</netty.version>
+        <postgresql.version>42.7.15</postgresql.version>
+        <!--jackson 2.21.10 / 3.1.10  2026-12-13 patches; naming trap: jackson-2-bom = Jackson 2, jackson-bom (no "-2") = Jackson 3-->
+        <jackson-2-bom.version>2.21.10</jackson-2-bom.version>
+        <jackson-bom.version>3.1.10</jackson-bom.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
-            <!--
-                Two separate Jackson BOMs, told apart by groupId rather than by a version-suffixed property:
-                - com.fasterxml.jackson = Jackson 2 (legacy line, pulled in by springdoc/swagger-core)
-                - tools.jackson         = Jackson 3 (current line, pulled in by Flyway and Spring Boot)
-                Boot 4.1.1 pins 2.21.5 / 3.1.5; 2.21.8 / 3.1.8 carry the CVE-2026-110879 fix.
-            -->
-            <!-- Jackson 2 line -->
-            <dependency>
-                <groupId>com.fasterxml.jackson</groupId>
-                <artifactId>jackson-bom</artifactId>
-                <version>2.21.8</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <!-- Jackson 3 line -->
-            <dependency>
-                <groupId>tools.jackson</groupId>
-                <artifactId>jackson-bom</artifactId>
-                <version>3.1.8</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
             <!-- Test classpath only (via Testcontainers 1.x); fixes CVE-2024-25710 and CVE-2024-26308. -->
             <dependency>
                 <groupId>org.apache.commons</groupId>
@@ -77,6 +59,12 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Netty Net Util for Ip Address Analysis -->
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-common</artifactId>
+        </dependency>
+
         <!-- Caffeine local cache -->
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>

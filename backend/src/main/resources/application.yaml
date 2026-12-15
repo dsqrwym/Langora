@@ -5,12 +5,18 @@ server:
   port: 8088
   servlet:
     context-path: /langora
-  forward-headers-strategy: native
+  request:
+    header:
+      forwarded:
+        # Spring Boot 4.2+: use web_server to substitute server.forward-headers-strategy: native
+        #Tomcat RemoteIpValue parse X-Forwarded-For from right to left
+        strategy: web_server
   tomcat:
     remoteip:
       port-header: X-Forwarded-Port
+      protocol-header: X-Forwarded-Proto
       remote-ip-header: X-Forwarded-For
-      # CIDR syntax (Tomcat 11; regex support is removed in Tomcat 12).
+      # CIDR syntax, regex support is removed in Tomcat 12
       # Only the local cloudflared tunnel is trusted. Add the Docker bridge
       # subnet (e.g. 172.17.0.0/16) only if cloudflared cannot use host networking.
       internal-proxies: "127.0.0.0/8,::1/128"
