@@ -135,7 +135,6 @@ class LoginAttemptServiceTest {
                 3,
                 5,
                 WINDOW,
-                Duration.ofMinutes(5),
                 1_000,
                 Duration.ofSeconds(30)
         );

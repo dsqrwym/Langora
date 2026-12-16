@@ -18,7 +18,7 @@ public record RateLimitProperties(
         @DefaultValue("memory") @NotNull Store store,
         @NotNull @Valid RateLimitRule defaultRule,
         Map<@NotNull RateLimitRules, @NotNull @Valid RateLimitRule> rules,
-        /* 100 000 ≈ 10+ MB */
+        /* 100 000 ≈ 20+ MB */
         @DefaultValue("100000") @Positive long maxLocalEntries,
         @DefaultValue("30s") @NotNull @DurationMin(seconds = 1) Duration redisDegradedCooldown
 ) {

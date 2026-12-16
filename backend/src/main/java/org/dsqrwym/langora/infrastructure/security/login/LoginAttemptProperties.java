@@ -18,8 +18,7 @@ public record LoginAttemptProperties(
         /** The number of failed login attempts in same account required to trigger an account lock*/
         @DefaultValue("5") @Positive int accountBlockThreshold,
         @DefaultValue("15m") @NotNull @DurationMin(seconds = 1) Duration window,
-        @DefaultValue("5m") @NotNull @DurationMin(seconds = 1) Duration cleanupInterval,
-        /** The maximum number of login attempts to keep in memory, 50000 approximately 5~10 MB */
+        /** The maximum number of login attempts to keep in memory, 50000 approximately ≈ 12 MB */
         @DefaultValue("50000") @Positive int maxLocalEntries,
         /** The cooldown period after a Redis connection failure */
         @DefaultValue("30s") @NotNull @DurationMin(seconds = 1) Duration redisDegradedCooldown
