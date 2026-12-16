@@ -9,6 +9,8 @@ import org.dsqrwym.langora.auth.dto.RefreshTokenResponse;
 import org.dsqrwym.langora.auth.jwt.JwtTokenService;
 import org.dsqrwym.langora.auth.service.AuthCookieService;
 import org.dsqrwym.langora.auth.service.AuthCsrfService;
+import org.dsqrwym.langora.infrastructure.ratelimit.RateLimitRules;
+import org.dsqrwym.langora.infrastructure.ratelimit.RateLimitService;
 import org.dsqrwym.langora.infrastructure.web.ErrorCode;
 import org.dsqrwym.langora.infrastructure.web.exception.CaptchaException;
 import org.dsqrwym.langora.infrastructure.web.exception.ConflictException;
@@ -56,6 +58,8 @@ class AuthAdminControllerWebTest {
     private AuthCsrfService csrfService;
     @MockitoBean
     private JwtTokenService jwtTokenService;
+    @MockitoBean
+    private RateLimitService rateLimitService;
 
     @Test
     void loginNormalizesEmailAndNeverReturnsRefreshTokenValueInJson() throws Exception {
@@ -189,6 +193,7 @@ class AuthAdminControllerWebTest {
         then(authAdminService).shouldHaveNoInteractions();
         then(cookieService).should().extractRefreshToken(any());
         then(cookieService).shouldHaveNoMoreInteractions();
+        then(rateLimitService).shouldHaveNoInteractions();
     }
 
     @Test
@@ -208,6 +213,7 @@ class AuthAdminControllerWebTest {
                 .andExpect(jsonPath("$.data.refreshToken").value(nullValue()));
 
         then(cookieService).should().attachAuthCookies(any(), eq("new-refresh"));
+        then(rateLimitService).should().enforce(RateLimitRules.REFRESH_SESSION, "s:" + SESSION_ID);
     }
 
     @Test

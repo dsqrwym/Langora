@@ -58,6 +58,29 @@ spring:
       enabled: true
 
 langora:
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    store: ${RATE_LIMIT_STORE:memory}
+    max-local-entries: 100000
+    redis-degraded-cooldown: 30s
+    default-rule:
+      limit: 600
+      window: 1m
+    rules:
+      public-read:
+        limit: 300
+        window: 1m
+      # request to logging
+      login-ip:
+        limit: 30
+        window: 5m
+      refresh-ip:
+        limit: 30
+        window: 1m
+      refresh-session:
+        limit: 30
+        window: 15m
+
   cache:
     store: ${CACHE_STORE:memory}
     default-ttl: 60s
@@ -87,7 +110,6 @@ langora:
       account-block-threshold: 5
       window: 15m
       max-local-entries: 50000
-      cleanup-interval: 5m
       redis-degraded-cooldown: 30s
     jwt:
       # Token TTLs default to 15m / 1d in JwtProperties (@DefaultValue); override per environment.

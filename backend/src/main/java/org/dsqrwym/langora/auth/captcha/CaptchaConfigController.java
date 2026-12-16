@@ -1,6 +1,8 @@
 package org.dsqrwym.langora.auth.captcha;
 
 import lombok.RequiredArgsConstructor;
+import org.dsqrwym.langora.infrastructure.ratelimit.RateLimitRules;
+import org.dsqrwym.langora.infrastructure.ratelimit.web.RateLimited;
 import org.dsqrwym.langora.infrastructure.security.captcha.verifier.CaptchaVerifier;
 import org.dsqrwym.langora.infrastructure.web.ApiResponse;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,7 @@ public class CaptchaConfigController {
     private final CaptchaVerifier captchaVerifier;
 
     @GetMapping("/config")
+    @RateLimited(RateLimitRules.PUBLIC_READ)
     public ApiResponse<CaptchaConfigResponse> config() {
         return ApiResponse.ok(new CaptchaConfigResponse(
                 captchaVerifier.enabled(),

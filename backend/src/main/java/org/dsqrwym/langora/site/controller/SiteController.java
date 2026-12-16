@@ -2,6 +2,8 @@ package org.dsqrwym.langora.site.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.dsqrwym.langora.infrastructure.ratelimit.RateLimitRules;
+import org.dsqrwym.langora.infrastructure.ratelimit.web.RateLimited;
 import org.dsqrwym.langora.infrastructure.web.ApiResponse;
 import org.dsqrwym.langora.infrastructure.web.dto.LangQuery;
 import org.dsqrwym.langora.site.dto.SiteDto;
@@ -18,6 +20,7 @@ public class SiteController {
     private final SiteService siteService;
 
     @GetMapping
+    @RateLimited(RateLimitRules.PUBLIC_READ)
     public ApiResponse<SiteDto> getSite(
             @Valid @ParameterObject final LangQuery query
     ) {

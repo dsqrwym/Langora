@@ -12,15 +12,18 @@ import org.dsqrwym.langora.auth.jwt.JwtTokenService;
 import org.dsqrwym.langora.auth.jwt.UserJwtPayload;
 import org.dsqrwym.langora.auth.service.AuthCookieService;
 import org.dsqrwym.langora.auth.service.AuthCsrfService;
+import org.dsqrwym.langora.infrastructure.ratelimit.RateLimitRules;
+import org.dsqrwym.langora.infrastructure.ratelimit.RateLimitService;
+import org.dsqrwym.langora.infrastructure.ratelimit.web.RateLimited;
 import org.dsqrwym.langora.infrastructure.util.DeviceNameResolver;
 import org.dsqrwym.langora.infrastructure.util.TextUtils;
 import org.dsqrwym.langora.infrastructure.web.ApiResponse;
+import org.dsqrwym.langora.infrastructure.web.ClientIpResolver;
 import org.dsqrwym.langora.infrastructure.web.ErrorCode;
 import org.dsqrwym.langora.infrastructure.web.exception.ForbiddenException;
 import org.dsqrwym.langora.infrastructure.web.exception.UnauthorizedException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,15 +38,17 @@ public class AuthAdminController {
     private final AuthCookieService cookieService;
     private final AuthCsrfService csrfService;
     private final JwtTokenService jwtService;
+    private final RateLimitService rateLimitService;
 
     @PostMapping("/login")
+    @RateLimited(RateLimitRules.LOGIN_IP)
     public ApiResponse<LoginResponseDto> login(@Valid @RequestBody LoginRequestDto loginRequestDto, HttpServletRequest req, HttpServletResponse res) {
         final String userAgent = TextUtils.safeSubstring(
                 Objects.requireNonNullElse(req.getHeader(HttpHeaders.USER_AGENT), "unknown"),
                 500
         );
 
-        LoginResponseDto response = authAdminService.login(loginRequestDto, req.getRemoteAddr(), userAgent, DeviceNameResolver.resolveFromUserAgent(userAgent));
+        LoginResponseDto response = authAdminService.login(loginRequestDto, ClientIpResolver.forAudit(req), userAgent, DeviceNameResolver.resolveFromUserAgent(userAgent));
 
         cookieService.attachAuthCookies(res, response.getRefreshToken());
         // In webs do not need to return refresh token in JSON
@@ -56,6 +61,7 @@ public class AuthAdminController {
     }
 
     @PostMapping("/refresh")
+    @RateLimited(RateLimitRules.REFRESH_IP)
     public ApiResponse<RefreshTokenResponse> refresh(
             @RequestHeader(value = AuthCsrfService.CSRF_HEADER_NAME, required = false) String csrfToken,
             HttpServletRequest req, HttpServletResponse res
@@ -78,6 +84,8 @@ public class AuthAdminController {
             throw new ForbiddenException(ErrorCode.AUTH_CSRF_INVALID);
         }
 
+        // After csrf check to sure is valid and should be rate limited by userId
+        rateLimitService.enforce(RateLimitRules.REFRESH_SESSION, "s:" + sessionId);
         final String userAgent = TextUtils.safeSubstring(
                 Objects.requireNonNullElse(req.getHeader(HttpHeaders.USER_AGENT), "unknown"),
                 500
@@ -85,7 +93,7 @@ public class AuthAdminController {
 
         try {
             RefreshTokenResponse response = authAdminService.refreshToken(
-                    refreshToken, req.getRemoteAddr(), userAgent);
+                    refreshToken, ClientIpResolver.forAudit(req), userAgent);
 
             cookieService.attachAuthCookies(res, response.getRefreshToken());
             response.setRefreshToken(null);
@@ -110,7 +118,7 @@ public class AuthAdminController {
 
         authAdminService.logout(
                 payload.sessionId(), payload.userId(), payload.username(),
-                req.getRemoteAddr(), userAgent);
+                ClientIpResolver.forAudit(req), userAgent);
 
         cookieService.clearAuthCookies(res);
         return ApiResponse.ok(null);

@@ -1,23 +1,21 @@
 package org.dsqrwym.langora.infrastructure.security.login;
 
 import org.dsqrwym.langora.auth.UserTypes;
-import org.dsqrwym.langora.infrastructure.security.login.store.LoginAttemptStore;
+import org.dsqrwym.langora.infrastructure.counter.WindowCounterStore;
 import org.dsqrwym.langora.infrastructure.web.exception.RateLimitedException;
+import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for the two login-attempt dimensions: IP (CAPTCHA + hard block) and account.
  */
+@NullMarked
 class LoginAttemptServiceTest {
 
     private static final Duration WINDOW = Duration.ofMinutes(15);
@@ -119,6 +117,17 @@ class LoginAttemptServiceTest {
         assertFalse(service.checkIp("198.51.100.2"));
     }
 
+    @Test
+    void ipv6AddressesInSameSlash64PrefixShareCounter() {
+        final LoginAttemptService service = service();
+        service.recordIpFailure("2001:db8:abcd:12::1");
+        service.recordIpFailure("2001:db8:abcd:12::2");
+        service.recordIpFailure("2001:db8:abcd:12::ffff");
+
+        assertTrue(service.checkIp("2001:db8:abcd:12::9999"));
+        assertFalse(service.checkIp("2001:db8:abcd:13::1"));
+    }
+
     private static LoginAttemptService service() {
         LoginAttemptProperties properties = new LoginAttemptProperties(
                 LoginAttemptProperties.Store.MEMORY,
@@ -126,7 +135,6 @@ class LoginAttemptServiceTest {
                 3,
                 5,
                 WINDOW,
-                Duration.ofMinutes(5),
                 1_000,
                 Duration.ofSeconds(30)
         );
@@ -140,19 +148,19 @@ class LoginAttemptServiceTest {
     /**
      * Minimal deterministic store: no TTL, but the service tests only inspect/increment/reset.
      */
-    private static final class FakeStore implements LoginAttemptStore {
-        private final Map<String, AttemptState> states = new HashMap<>();
+    private static final class FakeStore implements WindowCounterStore {
+        private final Map<String, WindowCount> states = new HashMap<>();
 
         @Override
-        public AttemptState inspect(String key) {
-            return states.getOrDefault(key, AttemptState.EMPTY);
+        public WindowCount inspect(String key) {
+            return states.getOrDefault(key, WindowCount.EMPTY);
         }
 
         @Override
-        public AttemptState increment(String key, Duration window) {
-            AttemptState current = states.get(key);
+        public WindowCount increment(String key, Duration window) {
+            WindowCount current = states.get(key);
             long nextCount = current == null ? 1L : current.count() + 1L;
-            AttemptState next = new AttemptState(nextCount, window);
+            WindowCount next = new WindowCount(nextCount, window);
             states.put(key, next);
             return next;
         }
