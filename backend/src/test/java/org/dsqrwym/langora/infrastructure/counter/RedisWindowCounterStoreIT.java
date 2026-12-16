@@ -1,4 +1,4 @@
-package org.dsqrwym.langora.infrastructure.security.login.store;
+package org.dsqrwym.langora.infrastructure.counter;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -14,26 +14,22 @@ import java.time.Duration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Exercises the real Lua scripts against a disposable Redis. Skipped when Docker is unavailable.
- */
 @Testcontainers(disabledWithoutDocker = true)
-class RedisLoginAttemptStoreIT {
+class RedisWindowCounterStoreIT {
 
     @Container
     static final GenericContainer<?> REDIS =
             new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
 
     private static LettuceConnectionFactory factory;
-    private static RedisLoginAttemptStore store;
+    private static StringRedisTemplate template;
 
     @BeforeAll
     static void setUp() {
         factory = new LettuceConnectionFactory(REDIS.getHost(), REDIS.getMappedPort(6379));
         factory.afterPropertiesSet();
-        StringRedisTemplate template = new StringRedisTemplate(factory);
+        template = new StringRedisTemplate(factory);
         template.afterPropertiesSet();
-        store = new RedisLoginAttemptStore(template);
     }
 
     @AfterAll
@@ -44,19 +40,23 @@ class RedisLoginAttemptStoreIT {
     }
 
     @Test
-    void incrementsInspectsAndResets() {
-        Duration window = Duration.ofMinutes(15);
+    void incrementsInspectsResetsAndIsolatesByPrefix() {
+        final var loginStore = new RedisWindowCounterStore(template, "langora:login_attempt:");
+        final var rateLimitStore = new RedisWindowCounterStore(template, "langora:rl:");
+        final Duration window = Duration.ofMinutes(15);
 
-        LoginAttemptStore.AttemptState first = store.increment("account:1", window);
+        final WindowCounterStore.WindowCount first = loginStore.increment("account:1", window);
         assertEquals(1L, first.count());
 
-        LoginAttemptStore.AttemptState second = store.increment("account:1", window);
+        final WindowCounterStore.WindowCount second = loginStore.increment("account:1", window);
         assertEquals(2L, second.count());
         assertTrue(second.retryAfter().toSeconds() > 0);
+        assertEquals(2L, loginStore.inspect("account:1").count());
 
-        assertEquals(2L, store.inspect("account:1").count());
+        // 同名 key 在不同前缀下互相隔离
+        assertEquals(0L, rateLimitStore.inspect("account:1").count());
 
-        store.reset("account:1");
-        assertEquals(0L, store.inspect("account:1").count());
+        loginStore.reset("account:1");
+        assertEquals(0L, loginStore.inspect("account:1").count());
     }
 }

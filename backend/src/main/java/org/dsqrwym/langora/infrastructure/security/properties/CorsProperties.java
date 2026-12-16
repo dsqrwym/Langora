@@ -25,7 +25,7 @@ public record CorsProperties(
         @NotEmpty List<@NotBlank String> allowedMethods,
         @DefaultValue({"Authorization", "Content-Type", "X-XSRF-TOKEN", "X-Client-Platform"})
         @NotEmpty List<@NotBlank String> allowedHeaders,
-        @DefaultValue("Set-Cookie")
+        @DefaultValue({"Set-Cookie", "Retry-After"})
         List<@NotBlank String> exposedHeaders,
         @DefaultValue("false") boolean allowCredentials,
         @DefaultValue("3600") @PositiveOrZero long maxAge

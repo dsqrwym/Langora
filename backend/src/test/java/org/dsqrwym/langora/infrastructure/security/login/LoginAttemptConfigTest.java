@@ -1,8 +1,8 @@
 package org.dsqrwym.langora.infrastructure.security.login;
 
-import org.dsqrwym.langora.infrastructure.security.login.store.FallbackLoginAttemptStore;
-import org.dsqrwym.langora.infrastructure.security.login.store.LoginAttemptStore;
-import org.dsqrwym.langora.infrastructure.security.login.store.MemoryLoginAttemptStore;
+import org.dsqrwym.langora.infrastructure.counter.CaffeineWindowCounterStore;
+import org.dsqrwym.langora.infrastructure.counter.FallbackWindowCounterStore;
+import org.dsqrwym.langora.infrastructure.counter.WindowCounterStore;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -24,8 +24,8 @@ class LoginAttemptConfigTest {
     void defaultsToTheMemoryStore() {
         runner.run(context -> {
             assertThat(context).hasNotFailed();
-            assertThat(context.getBean(LoginAttemptStore.class))
-                    .isInstanceOf(MemoryLoginAttemptStore.class);
+            assertThat(context.getBean(LoginAttemptConfig.LOGIN_ATTEMPT_COUNTER_STORE, WindowCounterStore.class))
+                    .isInstanceOf(CaffeineWindowCounterStore.class);
             assertThat(context.getBean(LoginAttemptService.class)).isNotNull();
         });
     }
@@ -36,8 +36,8 @@ class LoginAttemptConfigTest {
                 .withBean(StringRedisTemplate.class, () -> mock(StringRedisTemplate.class))
                 .run(context -> {
                     assertThat(context).hasNotFailed();
-                    assertThat(context.getBean(LoginAttemptStore.class))
-                            .isInstanceOf(FallbackLoginAttemptStore.class);
+                    assertThat(context.getBean(LoginAttemptConfig.LOGIN_ATTEMPT_COUNTER_STORE, WindowCounterStore.class))
+                            .isInstanceOf(FallbackWindowCounterStore.class);
                 });
     }
 

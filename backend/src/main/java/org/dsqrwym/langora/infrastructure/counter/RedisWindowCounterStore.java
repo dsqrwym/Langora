@@ -1,0 +1,74 @@
+package org.dsqrwym.langora.infrastructure.counter;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.core.script.RedisScript;
+
+import java.time.Duration;
+import java.util.List;
+
+
+public final class RedisWindowCounterStore implements WindowCounterStore {
+    private static final RedisScript<String> INCREMENT_SCRIPT = new DefaultRedisScript<>("""
+            local count = redis.call('incr', KEYS[1])
+            local ttl = redis.call('pttl', KEYS[1])
+            if ttl < 0 then
+                ttl = tonumber(ARGV[1])
+                redis.call('pexpire', KEYS[1], ttl)
+            end
+            return tostring(count) .. ':' .. tostring(ttl)
+            """, String.class);
+
+    private static final RedisScript<String> INSPECT_SCRIPT = new DefaultRedisScript<>("""
+            local count = redis.call('get', KEYS[1])
+            if not count then
+                return nil
+            end
+            return count .. ':' .. tostring(redis.call('pttl', KEYS[1]))
+            """, String.class);
+    private final StringRedisTemplate redis;
+    private final String keyPrefix;
+
+    public RedisWindowCounterStore(final @NonNull StringRedisTemplate redis, final @NonNull String keyPrefix) {
+        this.redis = redis;
+        this.keyPrefix = keyPrefix;
+    }
+
+    @Override
+    public @NonNull WindowCount inspect(@NonNull String key) {
+        return parse(redis.execute(INSPECT_SCRIPT, List.of(keyPrefix + key)));
+    }
+
+    @Override
+    public @NonNull WindowCount increment(@NonNull String key, @NonNull Duration window) {
+        final String payload = redis.execute(INCREMENT_SCRIPT, List.of(keyPrefix + key), Long.toString(Math.max(1L, window.toMillis())));
+        if (payload == null || payload.isEmpty()) {
+            throw new IllegalStateException("Redis counter increment script returned empty payload");
+        }
+
+        return parse(payload);
+    }
+
+    @Override
+    public void reset(@NonNull String key) {
+        redis.delete(keyPrefix + key);
+    }
+
+    private static @NonNull WindowCount parse(final @Nullable String value) {
+        if (value == null || value.isBlank()) {
+            return WindowCount.EMPTY;
+        }
+        final int separator = value.indexOf(':');
+
+        if (separator < 0) {
+            throw new IllegalStateException("Unexpected counter payload: " + value);
+        }
+
+        final long count = Long.parseLong(value, 0, separator, 10);
+        final long ttlMillis = Long.parseLong(value, separator + 1, value.length(), 10);
+
+        return new WindowCount(count, Duration.ofMillis(Math.max(0L, ttlMillis)));
+    }
+}
