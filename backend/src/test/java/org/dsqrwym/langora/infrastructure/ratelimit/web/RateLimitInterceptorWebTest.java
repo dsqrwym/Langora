@@ -166,6 +166,29 @@ class RateLimitInterceptorWebTest {
         assertTrue(interceptor.preHandle(errorDispatch, new MockHttpServletResponse(), handler));
     }
 
+    @Test
+    void ipScopedEndpointIgnoresAuthenticatedPrincipal() throws Exception {
+        final MockMvc mockMvc = createMockMvc(
+                new RateLimitRule(5, Duration.ofMinutes(1)),
+                Map.of(RateLimitRules.PUBLIC_READ, new RateLimitRule(1, Duration.ofSeconds(30)))
+        );
+
+        setAuthenticatedUser(101L);
+        mockMvc.perform(get("/public/ping").with(req -> {
+                    req.setRemoteAddr("198.51.100.50");
+                    return req;
+                }))
+                .andExpect(status().isOk());
+
+        setAuthenticatedUser(202L);
+        mockMvc.perform(get("/public/ping").with(req -> {
+                    req.setRemoteAddr("198.51.100.50");
+                    return req;
+                }))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+    }
+
     private static MockMvc createMockMvc(
             final RateLimitRule defaultRule,
             final Map<RateLimitRules, RateLimitRule> rules

@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Testcontainers(disabledWithoutDocker = true)
-class RedisWindowCounterStoreIT {
+class RedisWindowStateCounterStoreIT {
 
     @Container
     static final GenericContainer<?> REDIS =
@@ -58,5 +58,23 @@ class RedisWindowCounterStoreIT {
 
         loginStore.reset("account:1");
         assertEquals(0L, loginStore.inspect("account:1").count());
+    }
+
+    @Test
+    void tryAcquireAllowsUpToLimitAndSkipsWritesAfterExhaustion() {
+        final var rateLimitStore = new RedisWindowCounterStore(template, "langora:rl:");
+        final Duration window = Duration.ofSeconds(30);
+
+        assertEquals(1L, rateLimitStore.tryAcquire("public-read:ip:198.51.100.9", 2, window).count());
+        assertEquals(2L, rateLimitStore.tryAcquire("public-read:ip:198.51.100.9", 2, window).count());
+
+        final WindowCounterStore.WindowCount rejected =
+                rateLimitStore.tryAcquire("public-read:ip:198.51.100.9", 2, window);
+        assertEquals(3L, rejected.count());
+        assertTrue(rejected.retryAfter().toMillis() > 0);
+        assertEquals(2L, rateLimitStore.inspect("public-read:ip:198.51.100.9").count());
+
+        rateLimitStore.reset("public-read:ip:198.51.100.9");
+        assertEquals(0L, rateLimitStore.inspect("public-read:ip:198.51.100.9").count());
     }
 }

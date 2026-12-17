@@ -166,6 +166,15 @@ class LoginAttemptServiceTest {
         }
 
         @Override
+        public WindowCount tryAcquire(final String key, final int limit, final Duration window) {
+            final WindowCount current = states.get(key);
+            if (current != null && current.count() >= limit) {
+                return new WindowCount(limit + 1L, current.retryAfter());
+            }
+            return increment(key, window);
+        }
+
+        @Override
         public void reset(String key) {
             states.remove(key);
         }

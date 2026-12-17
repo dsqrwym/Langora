@@ -32,6 +32,16 @@ public interface WindowCounterStore {
     WindowCount increment(String key, Duration window);
 
     /**
+     * Atomically acquire one permit within limit for the current window
+     * Once exhausted, no further writes are allowed until the window resets
+     * @param key The key to acquire
+     * @param limit The limit of permits within the window
+     * @param window The time window to consider for the acquisition
+     * @return The updated window counter
+     */
+    WindowCount tryAcquire(String key, int limit, Duration window);
+
+    /**
      * Reset the counter for the given key
      *
      * @param key The key to reset

@@ -71,6 +71,20 @@ public final class FallbackWindowCounterStore implements WindowCounterStore {
     }
 
     @Override
+    public WindowCount tryAcquire(String key, int limit, Duration window) {
+        if (isDegraded()) {
+            return fallback.tryAcquire(key, limit, window);
+        }
+
+        try {
+            return primary.tryAcquire(key, limit, window);
+        } catch (final RuntimeException ex) {
+            degrade("tryAcquire", ex);
+            return fallback.tryAcquire(key, limit, window);
+        }
+    }
+
+    @Override
     public void reset(String key) {
         try {
             primary.reset(key);

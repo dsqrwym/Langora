@@ -27,6 +27,27 @@ public final class RedisWindowCounterStore implements WindowCounterStore {
             end
             return count .. ':' .. tostring(redis.call('pttl', KEYS[1]))
             """, String.class);
+
+    private static final RedisScript<String> TRY_ACQUIRE_SCRIPT = new DefaultRedisScript<>("""
+            local current = tonumber(redis.call('get', KEYS[1]))
+            local limit = tonumber(ARGV[1])
+            if current and current >= limit then
+                local ttl = redis.call('pttl', KEYS[1])
+                if ttl < 0 then
+                    ttl = tonumber(ARGV[2])
+                    redis.call('pexpire', KEYS[1], ttl)
+                end
+                return tostring(limit + 1) .. ':' .. tostring(ttl)
+            end
+            local count = redis.call('incr', KEYS[1])
+            local ttl = redis.call('pttl', KEYS[1])
+            if ttl < 0 then
+                ttl = tonumber(ARGV[2])
+                redis.call('pexpire', KEYS[1], ttl)
+            end
+            return tostring(count) .. ':' .. tostring(ttl)
+            """, String.class);
+
     private final StringRedisTemplate redis;
     private final String keyPrefix;
 
@@ -47,6 +68,24 @@ public final class RedisWindowCounterStore implements WindowCounterStore {
         //noinspection ConstantValue
         if (payload == null || payload.isEmpty()) {
             throw new IllegalStateException("Redis counter increment script returned empty payload");
+        }
+
+        return parse(payload);
+    }
+
+    @Override
+    public WindowCount tryAcquire(String key, int limit, Duration window) {
+        final String payload = redis.execute(
+                TRY_ACQUIRE_SCRIPT,
+                List.of(keyPrefix + key),
+                Integer.toString(limit),
+                Long.toString(Math.max(1L, window.toMillis()))
+        );
+
+        // RedisScript<T> lacks a @Nullable bound; Lua nil / pipelining / mocks can still return null.
+        //noinspection ConstantValue
+        if (payload == null || payload.isEmpty()) {
+            throw new IllegalStateException("Redis counter tryAcquire script returned empty payload");
         }
 
         return parse(payload);

@@ -7,17 +7,22 @@ import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 
 public final class CaffeineWindowCounterStore implements WindowCounterStore {
-    private record Window(long count, long expiresAtNanos) {
+    private record WindowState(AtomicLong count, long expiresAtNanos) {
+        WindowState(final long initialCount, final long expiresAtNanos) {
+            this(new AtomicLong(initialCount), expiresAtNanos);
+        }
+
         boolean isExpired(final long nowNanos) {
             return nowNanos - expiresAtNanos >= 0L;
         }
     }
 
-    private final Cache<String, Window> windows;
+    private final Cache<String, WindowState> windows;
     private final LongSupplier nanoClock;
 
     public CaffeineWindowCounterStore(final long maxEntries) {
@@ -28,19 +33,19 @@ public final class CaffeineWindowCounterStore implements WindowCounterStore {
         this.nanoClock = nanoClock;
         this.windows = Caffeine.newBuilder()
                 .maximumSize(maxEntries)
-                .expireAfter(new Expiry<String, Window>() {
+                .expireAfter(new Expiry<String, WindowState>() {
                     @Override
-                    public long expireAfterCreate(String key, Window value, long currentTime) {
+                    public long expireAfterCreate(String key, WindowState value, long currentTime) {
                         return Math.max(1L, value.expiresAtNanos() - currentTime);
                     }
 
                     @Override
-                    public long expireAfterUpdate(String key, Window value, long currentTime, long currentDuration) {
+                    public long expireAfterUpdate(String key, WindowState value, long currentTime, long currentDuration) {
                         return Math.max(1L, value.expiresAtNanos() - currentTime);
                     }
 
                     @Override
-                    public long expireAfterRead(String key, Window value, long currentTime, long currentDuration) {
+                    public long expireAfterRead(String key, WindowState value, long currentTime, long currentDuration) {
                         return currentDuration;
                     }
                 })
@@ -50,7 +55,7 @@ public final class CaffeineWindowCounterStore implements WindowCounterStore {
 
     @Override
     public WindowCount inspect(String key) {
-        final Window current = windows.getIfPresent(key);
+        final WindowState current = windows.getIfPresent(key);
         if (current == null) {
             return WindowCount.EMPTY;
         }
@@ -63,29 +68,81 @@ public final class CaffeineWindowCounterStore implements WindowCounterStore {
 
         final long remainingNanos = Math.max(0L, current.expiresAtNanos() - now);
 
-        return new WindowCount(current.count(), Duration.ofNanos(remainingNanos));
+        return new WindowCount(current.count().get(), Duration.ofNanos(remainingNanos));
     }
 
     @Override
     public WindowCount increment(String key, Duration window) {
-        final AtomicReference<@Nullable WindowCount> result = new AtomicReference<>();
-        windows.asMap().compute(key, (ignored, current) -> {
+        // Lock free fast path for an active window
+        final WindowState current = windows.getIfPresent(key);
+        if (current != null) {
             final long now = nanoClock.getAsLong();
-            final Window updated = (current == null || current.isExpired(now))
-                    // new window or expired window
-                    ? new Window(1L, now + window.toNanos())
-                    // update existing window
-                    : new Window(current.count() + 1L, current.expiresAtNanos());
+            if (!current.isExpired(now)) {
+                final long updated = current.count.incrementAndGet();
+                return new WindowCount(updated, Duration.ofNanos(Math.max(0L, current.expiresAtNanos - now)));
+            }
+        }
 
-            final long remainingNanos = Math.max(0L, updated.expiresAtNanos() - now);
-            // set in same lock
-            result.set(new WindowCount(updated.count(), Duration.ofNanos(remainingNanos)));
-
-            return updated;
+        final AtomicReference<@Nullable WindowCount> result = new AtomicReference<>();
+        windows.asMap().compute(key, (ignored, existing) -> {
+            final long lockedNow = nanoClock.getAsLong();
+            // new window or expired window
+            if (existing == null || existing.isExpired(lockedNow)) {
+                final long windowNanos = window.toNanos();
+                final WindowState fresh = new WindowState(1L, lockedNow + windowNanos);
+                result.set(new WindowCount(1L, Duration.ofNanos(Math.max(0L, windowNanos))));
+                return fresh;
+            }
+            // update existing window
+            final long updated = existing.count.incrementAndGet();
+            result.set(new WindowCount(updated, Duration.ofNanos(Math.max(0L, existing.expiresAtNanos - lockedNow))));
+            return existing;
         });
 
 
         return Objects.requireNonNull(result.get());
+    }
+
+    @Override
+    public WindowCount tryAcquire(String key, int limit, Duration window) {
+        // Lock free fast path
+        final WindowState current = windows.getIfPresent(key);
+        if (current != null) {
+            final long now = nanoClock.getAsLong();
+            if (!current.isExpired(now)) {
+                return tryIncrementExisting(current, limit, now);
+            }
+        }
+
+        final AtomicReference<@Nullable WindowCount> result = new AtomicReference<>();
+        windows.asMap().compute(key, (ignored, existing) -> {
+            final long lockedNow = nanoClock.getAsLong();
+            if (existing == null || existing.isExpired(lockedNow)) {
+                final long windowNanos = window.toNanos();
+                final WindowState fresh = new WindowState(1L, lockedNow + windowNanos);
+                result.set(new WindowCount(1L, Duration.ofNanos(Math.max(0L, windowNanos))));
+                return fresh;
+            }
+            result.set(tryIncrementExisting(existing, limit, lockedNow));
+            return existing;
+        });
+
+        return Objects.requireNonNull(result.get());
+    }
+
+    private static WindowCount tryIncrementExisting(
+            final WindowState state,
+            final int limit,
+            final long now
+    ) {
+        final long remainingNanos = Math.max(0L, state.expiresAtNanos - now);
+        // volatile read
+        if (state.count.get() >= limit) {
+            return new WindowCount(limit + 1L, Duration.ofNanos(remainingNanos));
+        }
+        // atomic increment
+        final long updated = state.count.incrementAndGet();
+        return new WindowCount(updated, Duration.ofNanos(remainingNanos));
     }
 
     @Override

@@ -42,7 +42,7 @@ public class RateLimitService {
             }
         }
 
-        final WindowCounterStore.WindowCount count = store.increment(keyPrefix + ":" + subject, rule.window());
+        final WindowCounterStore.WindowCount count = store.tryAcquire(keyPrefix + ":" + subject, rule.limit(), rule.window());
         if (count.count() > rule.limit()) {
             throw new RateLimitedException(count.retryAfter());
         }
