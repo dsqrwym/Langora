@@ -205,6 +205,24 @@ public class NativeRuntimeHintsConfig {
     };
 
     /**
+     * Hibernate Validator built-in constraint validators that GraalVM's reachability metadata does
+     * not cover. Like the app validators above they are instantiated reflectively by
+     * {@code SpringConstraintValidatorFactory}; without a hint the first request using the
+     * constraint fails with {@code BeanInstantiationException: ... No default constructor found}.
+     *
+     * <p>{@code UUIDValidator} backs {@code @UUID} on {@code LoginRequestDto.deviceUuid}; the first
+     * login on a native image failed with:
+     *
+     * <pre>
+     * Caused by: java.lang.NoSuchMethodException:
+     *   org.hibernate.validator.internal.constraintvalidators.hv.UUIDValidator.&lt;init&gt;()
+     * </pre>
+     */
+    private static final String[] HIBERNATE_BUILT_IN_CONSTRAINT_VALIDATORS = {
+            "org.hibernate.validator.internal.constraintvalidators.hv.UUIDValidator",
+    };
+
+    /**
      * Types that Jackson reads/writes as JSON request or response bodies.
      *
      * <p>For records Jackson calls {@code Class.getRecordComponents()}, and a native image refuses
@@ -305,6 +323,12 @@ public class NativeRuntimeHintsConfig {
 
             // Hibernate Validator instantiates these through their (declared) no-arg constructor.
             for (final String validatorType : APP_CONSTRAINT_VALIDATORS)
+                hints.reflection().registerType(
+                        TypeReference.of(validatorType),
+                        MemberCategory.INVOKE_DECLARED_CONSTRUCTORS
+                );
+
+            for (final String validatorType : HIBERNATE_BUILT_IN_CONSTRAINT_VALIDATORS)
                 hints.reflection().registerType(
                         TypeReference.of(validatorType),
                         MemberCategory.INVOKE_DECLARED_CONSTRUCTORS
