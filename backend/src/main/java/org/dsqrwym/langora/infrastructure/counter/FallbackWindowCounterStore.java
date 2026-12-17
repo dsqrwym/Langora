@@ -1,7 +1,6 @@
 package org.dsqrwym.langora.infrastructure.counter;
 
 import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.NonNull;
 
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicLong;
@@ -44,7 +43,7 @@ public final class FallbackWindowCounterStore implements WindowCounterStore {
     }
 
     @Override
-    public @NonNull WindowCount inspect(@NonNull String key) {
+    public WindowCount inspect(String key) {
         if (isDegraded()) {
             return fallback.inspect(key);
         }
@@ -58,7 +57,7 @@ public final class FallbackWindowCounterStore implements WindowCounterStore {
     }
 
     @Override
-    public @NonNull WindowCount increment(@NonNull String key, @NonNull Duration window) {
+    public WindowCount increment(String key, Duration window) {
         if (isDegraded()) {
             return fallback.increment(key, window);
         }
@@ -72,7 +71,7 @@ public final class FallbackWindowCounterStore implements WindowCounterStore {
     }
 
     @Override
-    public void reset(@NonNull String key) {
+    public void reset(String key) {
         try {
             primary.reset(key);
         } catch (final RuntimeException ex) {

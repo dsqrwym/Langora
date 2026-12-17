@@ -1,7 +1,6 @@
 package org.dsqrwym.langora.infrastructure.util;
 
 import org.dsqrwym.langora.infrastructure.web.exception.InternalServerException;
-import org.jspecify.annotations.NonNull;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -23,7 +22,7 @@ public final class HashUtils {
      *
      * @return String
      */
-    public static @NonNull String sha256Hex(String input) {
+    public static String sha256Hex(String input) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             return HexFormat.of().formatHex(digest.digest(input.getBytes(StandardCharsets.UTF_8)));
@@ -47,7 +46,7 @@ public final class HashUtils {
      * Computes HMAC-SHA256 with the given raw key bytes.
      * Returns the result as a lowercase hex string.
      */
-    public static @NonNull String hmacSha256Hex(byte[] key, String message) {
+    public static String hmacSha256Hex(byte[] key, String message) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(key, "HmacSHA256"));

@@ -3,10 +3,11 @@ package org.dsqrwym.langora.infrastructure.validation.email;
 import com.sanctionco.jmail.JMail;
 import jakarta.validation.ConstraintValidatorContext;
 import org.dsqrwym.langora.infrastructure.validation.FieldLimits;
+import org.jspecify.annotations.Nullable;
 
-public class EmailValidator implements jakarta.validation.ConstraintValidator<Email, String>{
+public class EmailValidator implements jakarta.validation.ConstraintValidator<Email, @Nullable String>{
     @Override
-    public boolean isValid(String value, ConstraintValidatorContext context) {
+    public boolean isValid(@Nullable String value, ConstraintValidatorContext context) {
         if (value == null || value.isBlank()) {
             return true;
         }

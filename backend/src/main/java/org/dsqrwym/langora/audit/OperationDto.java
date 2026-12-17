@@ -5,25 +5,26 @@ import org.dsqrwym.langora.infrastructure.jooq.enums.OperationLogAction;
 import org.dsqrwym.langora.infrastructure.jooq.enums.OperationLogActorType;
 import org.dsqrwym.langora.infrastructure.jooq.enums.OperationLogResourceType;
 import org.jooq.JSONB;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 
 @Data
 public class OperationDto {
     private OperationLogActorType actorType;
-    private String actorId;
-    private String actorDisplayName;
+    private @Nullable String actorId;
+    private @Nullable String actorDisplayName;
     private OperationLogAction action;
     private OperationLogResourceType resourceType;
-    private String resourceId;
-    private String resourceDisplayName;
-    private OperationLogActorType targetType;
-    private String targetId;
-    private String targetDisplayName;
-    private JSONB beforeData;
-    private JSONB afterData;
-    private String ipAddress;
-    private String userAgent;
+    private @Nullable String resourceId;
+    private @Nullable String resourceDisplayName;
+    private @Nullable OperationLogActorType targetType;
+    private @Nullable String targetId;
+    private @Nullable String targetDisplayName;
+    private @Nullable JSONB beforeData;
+    private @Nullable JSONB afterData;
+    private @Nullable String ipAddress;
+    private @Nullable String userAgent;
     private Instant createdAt;
 
     public OperationDto(

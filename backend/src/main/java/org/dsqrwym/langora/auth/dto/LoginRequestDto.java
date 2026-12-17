@@ -10,14 +10,15 @@ import org.dsqrwym.langora.infrastructure.validation.email.Email;
 import org.dsqrwym.langora.infrastructure.validation.password.StrongPassword;
 import org.dsqrwym.langora.infrastructure.validation.username.AdminUsername;
 import org.hibernate.validator.constraints.UUID;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 
 public record LoginRequestDto(
         @Email
-        String email,
+        @Nullable String email,
         @AdminUsername
-        String username,
+        @Nullable String username,
 
         // only the 72-byte limit is enforced for BCrypt
         // 登录只强制 BCrypt 的 72 字节上限，不校验密码强度
@@ -30,15 +31,16 @@ public record LoginRequestDto(
         String deviceUuid,
         // 2048 是 Cloudflare 文档给的最大 token 长度
         @Size(max = 2048)
-        String captchaToken
+        @Nullable String captchaToken
 ) {
     public LoginRequestDto {
-        email = email != null ? TextUtils.sanitizeText(email).toLowerCase(Locale.ROOT) : null;
+        final String sanitizedEmail = TextUtils.sanitizeText(email);
+        email = sanitizedEmail != null ? sanitizedEmail.toLowerCase(Locale.ROOT) : null;
         username = TextUtils.sanitizeText(username);
         captchaToken = TextUtils.sanitizeText(captchaToken);
     }
 
-    public LoginRequestDto(String email, String username, String password, String deviceUuid) {
+    public LoginRequestDto(@Nullable String email, @Nullable String username, String password, String deviceUuid) {
         this(email, username, password, deviceUuid, null);
     }
 

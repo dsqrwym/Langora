@@ -1,5 +1,7 @@
 package org.dsqrwym.langora.infrastructure.util;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Locale;
 
 public final class DeviceNameResolver {
@@ -15,7 +17,7 @@ public final class DeviceNameResolver {
      * @param userAgent user agent obtained from the request
      * @return resolved device name or null if userAgent is null or blank
      */
-    public static String resolveFromUserAgent(String userAgent) {
+    public static @Nullable String resolveFromUserAgent(@Nullable String userAgent) {
         if (userAgent == null || userAgent.isBlank()) {
             return null;
         }

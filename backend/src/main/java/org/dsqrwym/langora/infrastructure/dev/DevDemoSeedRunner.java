@@ -3,7 +3,6 @@ package org.dsqrwym.langora.infrastructure.dev;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.NonNull;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -33,8 +32,8 @@ public class DevDemoSeedRunner implements ApplicationRunner {
     private final DevDatabaseProperties properties;
 
     @Override
-    public void run(@NonNull ApplicationArguments args) {
-        if (properties.seedLocations() == null || properties.seedLocations().isEmpty()) {
+    public void run(ApplicationArguments args) {
+        if (properties.seedLocations().isEmpty()) {
             log.info("[DevSeed] No seed locations configured, skipping.");
             return;
         }

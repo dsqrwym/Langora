@@ -1,6 +1,5 @@
 package org.dsqrwym.langora.infrastructure.bootstrap;
 
-import org.jspecify.annotations.NonNull;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -23,7 +22,7 @@ public class BannerCheckerRunner implements ApplicationRunner {
     private static final String EXPECTED_SHA256 = "f940e6def3a69670247ec5672577c88736fdf32a5a75f425b11fe327665a151a";
 
     @Override
-    public void run(@NonNull ApplicationArguments args) {
+    public void run(ApplicationArguments args) {
         checkBanner();
     }
 

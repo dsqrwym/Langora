@@ -5,7 +5,7 @@ import org.dsqrwym.langora.infrastructure.jooq.enums.AdminSessionRevocationReaso
 import org.dsqrwym.langora.infrastructure.jooq.enums.OperationLogAction;
 import org.dsqrwym.langora.infrastructure.jooq.enums.OperationLogActorType;
 import org.dsqrwym.langora.infrastructure.jooq.enums.OperationLogResourceType;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.Locale;
@@ -19,7 +19,7 @@ public class AuthAuditEvents {
      * Creates an audit event for an administrator login.
      * The actor is the administrator who logged in, and the resource
      * is the session created for the login.
-     *
+     * <p>
      * 为管理员登录创建审计事件：actor 是登录者，resource 是本次创建的会话。
      *
      * @param userId     ID of the administrator who logged in, used as the actor ID
@@ -30,9 +30,9 @@ public class AuthAuditEvents {
      * @param userAgent  User-Agent header of the login request
      * @param loginTime  Timestamp when the login occurred
      */
-    public static @NonNull OperationDto adminLogin(
+    public static OperationDto adminLogin(
             Long userId, String username, UUID sessionId,
-            String deviceName, String ipAddress, String userAgent,
+            @Nullable String deviceName, String ipAddress, String userAgent,
             Instant loginTime
     ) {
         OperationDto dto = new OperationDto(
@@ -56,7 +56,7 @@ public class AuthAuditEvents {
      * Records an automatic revocation of every active session of an account.
      * Used when a rotated refresh token is replayed (possible theft) or when a
      * disabled account still presents a usable refresh token.
-     *
+     * <p>
      * 记录一次“自动撤销账号全部会话”的安全事件；用于刷新 token 重放
      * 或停用账号仍持有可用 refresh token 的场景。
      *
@@ -72,14 +72,14 @@ public class AuthAuditEvents {
      * @param userAgent              User-Agent of the request that triggered the revocation
      * @param detectedAt             timestamp of the detection
      */
-    public static @NonNull OperationDto sessionsRevoked(
+    public static OperationDto sessionsRevoked(
             Long userId,
             String username,
             UUID triggerSessionId,
-            String triggerDeviceName,
+            @Nullable String triggerDeviceName,
             AdminSessionRevocationReason reason,
             int revokedSessionCount,
-            Long secondsSinceLastActive,
+            @Nullable Long secondsSinceLastActive,
             String ipAddress,
             String userAgent,
             Instant detectedAt
@@ -120,7 +120,7 @@ public class AuthAuditEvents {
 
     /**
      * Creates an audit event for an administrator logout.
-     *
+     * <p>
      * 为管理员登出创建审计事件。
      *
      * @param userId     ID of the administrator who logged out
@@ -130,7 +130,7 @@ public class AuthAuditEvents {
      * @param userAgent  User-Agent of the logout request
      * @param logoutTime Timestamp of the logout
      */
-    public static @NonNull OperationDto adminLogout(
+    public static OperationDto adminLogout(
             Long userId, String username, UUID sessionId,
             String ipAddress, String userAgent,
             Instant logoutTime

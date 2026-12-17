@@ -64,13 +64,13 @@ public class CaffeinePublicContentCache implements PublicContentCache {
     }
 
     @Override
-    public <T> @Nullable T getOrLoad(String namespace, String key, final Duration ttl, Class<T> type, Supplier<T> loader) {
+    public <T> @Nullable T getOrLoad(String namespace, String key, final Duration ttl, Class<T> type, Supplier<@Nullable T> loader) {
         final AtomicLong namespaceVersion = namespaceVersions.get(namespace);
         final long version = namespaceVersion != null ? namespaceVersion.get() : 0L;
 
         final String cacheKey = namespace + ":v" + version + ":" + key;
 
-        final TimedEntry entry = cache.get(cacheKey, ignored -> {
+        final TimedEntry entry = cache.asMap().computeIfAbsent(cacheKey, ignored -> {
             final T loaded = loader.get();
             return loaded == null ? null : new TimedEntry(loaded, ttl);
         });

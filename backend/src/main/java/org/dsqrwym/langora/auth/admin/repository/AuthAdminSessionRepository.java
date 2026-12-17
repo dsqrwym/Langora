@@ -6,6 +6,7 @@ import org.dsqrwym.langora.infrastructure.jooq.enums.AdminUserRole;
 import org.dsqrwym.langora.infrastructure.jooq.enums.AdminUserStatus;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -39,7 +40,7 @@ public class AuthAdminSessionRepository {
                 .execute();
     }
 
-    public void upsert(UUID sessionId, Long userId, String deviceUuid, String deviceName, String lastIp, String userAgent, Instant expiresAt, Instant lastActiveAt, String refreshTokenHash) {
+    public void upsert(UUID sessionId, Long userId, String deviceUuid, @Nullable String deviceName, String lastIp, String userAgent, Instant expiresAt, Instant lastActiveAt, String refreshTokenHash) {
         db.insertInto(ADMIN_USER_SESSIONS)
                 .set(ADMIN_USER_SESSIONS.ID, sessionId)
                 .set(ADMIN_USER_SESSIONS.ADMIN_USER_ID, userId)
@@ -69,13 +70,13 @@ public class AuthAdminSessionRepository {
             UUID sessionId,
             Long adminUserId,
             String refreshTokenHash,
-            String previousRefreshTokenHash,
-            Instant revokedAt,
+            @Nullable String previousRefreshTokenHash,
+            @Nullable Instant revokedAt,
             Instant expiresAt,
             Instant lastActiveAt,
-            String deviceName,
-            String lastIp,
-            String userAgent,
+            @Nullable String deviceName,
+            @Nullable String lastIp,
+            @Nullable String userAgent,
             String username,
             String email,
             AdminUserRole role,
@@ -144,7 +145,7 @@ public class AuthAdminSessionRepository {
     /**
      * Deletes expired or revoked sessions in batches so the purge never holds a
      * long transaction or thousands of row locks at once.
-     *
+     * <p>
      * 分批删除已过期/已撤销的会话，避免一次删除持有长事务和大量行锁。
      *
      * @return total number of deleted rows

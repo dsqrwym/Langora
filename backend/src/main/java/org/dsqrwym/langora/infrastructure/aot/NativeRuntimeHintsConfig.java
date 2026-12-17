@@ -1,6 +1,5 @@
 package org.dsqrwym.langora.infrastructure.aot;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.aot.hint.MemberCategory;
 import org.springframework.aot.hint.RuntimeHints;
@@ -254,6 +253,17 @@ public class NativeRuntimeHintsConfig {
             "org.dsqrwym.langora.site.repository.SiteRepository$SiteSnapshotRow",
     };
 
+    /**
+     * Caffeine 3.3.1 generated cache/node specializations loaded dynamically via
+     * {@code MethodHandles.Lookup.findClass(..)} for {@code maximumSize(..) + expireAfter(Expiry)}.
+     * GraalVM reachability metadata 1.0.21 covers fixed-expiry variants ({@code SSMSW}, {@code SSA})
+     * but omits variable-expiry {@code SSMSA}.
+     */
+    private static final String[] CAFFEINE_DYNAMIC_TYPES = {
+            "com.github.benmanes.caffeine.cache.SSMSA",
+            "com.github.benmanes.caffeine.cache.PSWMS",
+    };
+
     private static final MemberCategory[] FULL_MEMBER_ACCESS = {
             MemberCategory.ACCESS_DECLARED_FIELDS,
             MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
@@ -263,7 +273,7 @@ public class NativeRuntimeHintsConfig {
 
     public static class AppRuntimeHintsRegistrar implements RuntimeHintsRegistrar {
         @Override
-        public void registerHints(@NonNull final RuntimeHints hints, @Nullable final ClassLoader classLoader) {
+        public void registerHints(final RuntimeHints hints, @Nullable final ClassLoader classLoader) {
             // Resource hints
             hints.resources()
                     .registerPattern("banner.txt")
@@ -307,6 +317,13 @@ public class NativeRuntimeHintsConfig {
             // Only registered so that Class.forName(..) succeeds, no member access is required.
             for (final String dataTypeClass : JOOQ_DIALECT_DATA_TYPES)
                 hints.reflection().registerType(TypeReference.of(dataTypeClass));
+
+            for (final String caffeineType : CAFFEINE_DYNAMIC_TYPES)
+                hints.reflection().registerType(
+                        TypeReference.of(caffeineType),
+                        MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
+                        MemberCategory.ACCESS_DECLARED_FIELDS
+                );
         }
     }
 }

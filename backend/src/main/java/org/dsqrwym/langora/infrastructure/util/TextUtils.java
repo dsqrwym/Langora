@@ -1,6 +1,6 @@
 package org.dsqrwym.langora.infrastructure.util;
 
-import jakarta.validation.constraints.NotNull;
+import org.jspecify.annotations.Nullable;
 
 public final class TextUtils {
     private TextUtils() {
@@ -13,7 +13,7 @@ public final class TextUtils {
      * @param text the string to sanitizeText
      * @return the sanitized string
      */
-    public static String sanitizeText(String text) {
+    public static @Nullable String sanitizeText(@Nullable String text) {
         if (text == null) {
             return null;
         }
@@ -27,8 +27,18 @@ public final class TextUtils {
      * @param defaultValue the default value
      * @return the input string if it is not blank, otherwise the default value
      */
-    public static String defaultIfBlank(String input, @NotNull String defaultValue) {
+    public static String defaultIfBlank(@Nullable String input, String defaultValue) {
         return input != null && !input.isBlank() ? input : defaultValue;
+    }
+
+    /**
+     * Return {@code null} when the input is {@code null} or blank, otherwise return the input as-is.
+     *
+     * @param input the input string
+     * @return the input string when non-blank, otherwise {@code null}
+     */
+    public static @Nullable String nullIfBlank(@Nullable String input) {
+        return input != null && !input.isBlank() ? input : null;
     }
 
     /**
@@ -38,12 +48,9 @@ public final class TextUtils {
      *
      * @param str       the string to substring
      * @param maxLength the maximum allowed length
-     * @return the safe substring, or null if the input is null
+     * @return the safe substring
      */
     public static String safeSubstring(String str, int maxLength) {
-        if (str == null) {
-            return null;
-        }
         return str.length() <= maxLength ? str : str.substring(0, maxLength);
     }
 }

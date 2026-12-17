@@ -1,13 +1,13 @@
 package org.dsqrwym.langora.auth.jwt;
 
 import org.dsqrwym.langora.auth.UserTypes;
+import org.jspecify.annotations.Nullable;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @Component
@@ -57,8 +57,10 @@ public class UserJwtAuthenticationConverter implements Converter<Jwt, UserJwtAut
         return new UserJwtAuthenticationToken(payload, source, payload.getAuthorities());
     }
 
-    /** Throw {@link BadCredentialsException} if {@code value} is null or blank. */
-    private static String requireClaim(String value, String claimName) {
+    /**
+     * Throw {@link BadCredentialsException} if {@code value} is null or blank.
+     */
+    private static String requireClaim(@Nullable String value, String claimName) {
         if (value == null || value.isBlank()) {
             throw new BadCredentialsException("Invalid token: missing claim '" + claimName + "'");
         }

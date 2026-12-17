@@ -4,6 +4,7 @@ import org.dsqrwym.langora.infrastructure.security.config.JwtConfig;
 import org.dsqrwym.langora.infrastructure.security.properties.JwtProperties;
 import org.dsqrwym.langora.infrastructure.web.ErrorCode;
 import org.dsqrwym.langora.infrastructure.web.exception.UnauthorizedException;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
@@ -69,7 +70,7 @@ public class JwtTokenService {
         );
     }
 
-    public UUID verifyAndExtractSessionId(String refreshToken) {
+    public UUID verifyAndExtractSessionId(@Nullable String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
             throw new UnauthorizedException(ErrorCode.AUTH_REFRESH_TOKEN_MISSING);
         }

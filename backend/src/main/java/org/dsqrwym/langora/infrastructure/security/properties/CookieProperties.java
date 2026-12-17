@@ -3,6 +3,7 @@ package org.dsqrwym.langora.infrastructure.security.properties;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
@@ -17,7 +18,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "langora.security.cookie")
 public record CookieProperties(
-        String domain,
+        @Nullable String domain,
         @DefaultValue("true") boolean secure,
         @DefaultValue("Lax")
         @Pattern(regexp = "(?i)strict|lax|none", message = "sameSite must be one of Strict, Lax or None")

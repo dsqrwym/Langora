@@ -31,6 +31,7 @@ public record CorsProperties(
         @DefaultValue("3600") @PositiveOrZero long maxAge
 ) {
 
+    @SuppressWarnings("ConstantValue")
     @AssertTrue(message = "allowedOrigins cannot contain '*' when allowCredentials is true")
     public boolean isCredentialedOriginConfigurationValid() {
         return !allowCredentials

@@ -14,6 +14,7 @@ import java.util.Locale;
  */
 public record LoginAttemptAccountKey<T extends Enum<T>>(T type, String id) {
 
+    @SuppressWarnings("ConstantValue")
     public LoginAttemptAccountKey {
         if (type == null || id == null || id.isBlank()) {
             throw new IllegalArgumentException("type and id must not be blank");

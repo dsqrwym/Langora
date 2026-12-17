@@ -5,6 +5,7 @@ import org.dsqrwym.langora.infrastructure.util.TextUtils;
 import org.dsqrwym.langora.infrastructure.validation.email.Email;
 import org.dsqrwym.langora.infrastructure.validation.password.StrongPassword;
 import org.dsqrwym.langora.infrastructure.validation.username.AdminUsername;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.util.StringUtils;
@@ -27,9 +28,9 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "langora.bootstrap.super-admin")
 public record SuperAdminBootstrapProperties(
         @DefaultValue("false") boolean enabled,
-        @Email String email,
-        @AdminUsername String username,
-        @StrongPassword String password,
+        @Email @Nullable String email,
+        @AdminUsername @Nullable String username,
+        @StrongPassword @Nullable String password,
         @DefaultValue("false") boolean overrideExistingPassword,
         // Derived flag set by the canonical constructor, never read from the environment.
         @DefaultValue("false") boolean credentialsIgnored
@@ -37,9 +38,9 @@ public record SuperAdminBootstrapProperties(
 
     public SuperAdminBootstrapProperties {
         if (enabled) {
-            email = TextUtils.defaultIfBlank(email, null);
-            username = TextUtils.defaultIfBlank(username, null);
-            password = TextUtils.defaultIfBlank(password, null);
+            email = TextUtils.nullIfBlank(email);
+            username = TextUtils.nullIfBlank(username);
+            password = TextUtils.nullIfBlank(password);
             credentialsIgnored = false;
         } else {
             // Disabled: credentials are never used, so drop them to keep every constraint inert.

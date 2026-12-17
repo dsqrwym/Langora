@@ -19,9 +19,7 @@ import org.springframework.context.annotation.Profile;
 public class DevFlywayResetConfig {
     @Bean
     public FlywayConfigurationCustomizer devFlywayConfigurationCustomizer() {
-        return flyway -> {
-            flyway.cleanDisabled(false);
-        };
+        return flyway -> flyway.cleanDisabled(false);
     }
 
     @Bean

@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentMap;
 public class BulkheadConnectionProvider implements ConnectionProvider {
     private record IdentityKey(Connection connection) {
         @Override
-        public boolean equals(Object o) {
+        public boolean equals(@Nullable Object o) {
             return o instanceof IdentityKey(Connection connection1) && connection1 == this.connection;
         }
 

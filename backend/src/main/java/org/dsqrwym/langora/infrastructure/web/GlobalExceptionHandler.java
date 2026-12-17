@@ -1,12 +1,10 @@
 package org.dsqrwym.langora.infrastructure.web;
 
 import jakarta.validation.ConstraintViolationException;
-import lombok.extern.slf4j.Slf4j;
 import org.dsqrwym.langora.infrastructure.web.dto.ParamErrorDetail;
 import org.dsqrwym.langora.infrastructure.web.dto.ValidationErrorDetail;
 import org.dsqrwym.langora.infrastructure.web.exception.BusinessException;
 import org.dsqrwym.langora.infrastructure.web.exception.RateLimitedException;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -24,7 +22,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestControllerAdvice
-@Slf4j
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     /**
@@ -40,7 +37,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      */
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
-            @NonNull Exception ex, Object body, @NonNull HttpHeaders headers, @NonNull HttpStatusCode status, @NonNull WebRequest request
+            Exception ex, @Nullable Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request
     ) {
         HttpStatus resolvedStatus = HttpStatus.resolve(status.value());
         HttpStatus responseStatus = resolvedStatus != null ? resolvedStatus : HttpStatus.INTERNAL_SERVER_ERROR;
@@ -63,7 +60,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * @return the response entity
      */
     @Override
-    protected @Nullable ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, @NonNull HttpHeaders headers, @NonNull HttpStatusCode status, @NonNull WebRequest request) {
+    protected @Nullable ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         List<ValidationErrorDetail> details = new ArrayList<>();
         ex.getBindingResult().getFieldErrors().forEach(error -> details.add(
                 new ValidationErrorDetail(error.getField(), validationCode(error.getCode()), error.getDefaultMessage())
@@ -89,7 +86,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * @return the response entity
      */
     @Override
-    protected @Nullable ResponseEntity<Object> handleHandlerMethodValidationException(@NonNull HandlerMethodValidationException ex, @NonNull HttpHeaders headers, @NonNull HttpStatusCode status, @NonNull WebRequest request) {
+    protected @Nullable ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         List<ParamErrorDetail> details = ex.getParameterValidationResults().stream()
                 .map(
                         error -> new ParamErrorDetail(
@@ -124,14 +121,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     /**
      * Business exception
-     *
+     * <p>
      * 处理业务异常（4xx），直接使用异常携带的 status/code。
      *
      * @param ex the exception to handle
      * @return the response entity
      */
     @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<ApiResponse<Void>> onBusinessException(BusinessException ex) {
+    public ResponseEntity<ApiResponse<@Nullable Void>> onBusinessException(BusinessException ex) {
         return ResponseEntity.status(ex.status).body(
                 ApiResponse.error(ex.status, ex.code, null)
         );
@@ -142,32 +139,31 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * <p>
      * 处理控制器抛出的权限不足异常。
      *
-     * @param ex the exception to handle
      * @return the response entity
      */
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiResponse<Void>> onAccessDeniedException(AccessDeniedException ex) {
+    public ResponseEntity<ApiResponse<@Nullable Void>> onAccessDeniedException() {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
                 ApiResponse.error(HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED, null)
         );
     }
 
     @ExceptionHandler(RateLimitedException.class)
-    public ResponseEntity<ApiResponse<Void>> onRateLimited(RateLimitedException ex) {
+    public ResponseEntity<ApiResponse<@Nullable Void>> onRateLimited(RateLimitedException ex) {
         return ResponseEntity.status(ex.status)
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.retryAfterSeconds))
                 .body(ApiResponse.error(ex.status, ex.code, null));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiResponse<Void>> onUnknownException(Exception ex) {
+    public ResponseEntity<ApiResponse<@Nullable Void>> onUnknownException(Exception ex) {
         logger.error("Unknown exception", ex);
         return ResponseEntity.internalServerError().body(
                 ApiResponse.error(HttpStatus.INTERNAL_SERVER_ERROR, ErrorCode.INTERNAL_ERROR, null)
         );
     }
 
-    private static ErrorCode validationCode(String constraintName) {
+    private static ErrorCode validationCode(@Nullable String constraintName) {
         if (constraintName == null) {
             return ErrorCode.VALIDATION_INVALID_VALUE;
         }

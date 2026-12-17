@@ -96,6 +96,7 @@ langora:
           enabled: true
           retention: 365d
           batch-size: 1000
+          cron: 0 30 3 * * ?
           zone: Europe/Madrid
         super-admin-max-session: 3
         admin-max-session: 5

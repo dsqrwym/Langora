@@ -3,9 +3,10 @@ package org.dsqrwym.langora.infrastructure.counter;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Expiry;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 
@@ -23,23 +24,23 @@ public final class CaffeineWindowCounterStore implements WindowCounterStore {
         this(maxEntries, System::nanoTime);
     }
 
-    CaffeineWindowCounterStore(final long maxEntries, final @NonNull LongSupplier nanoClock) {
+    CaffeineWindowCounterStore(final long maxEntries, final LongSupplier nanoClock) {
         this.nanoClock = nanoClock;
         this.windows = Caffeine.newBuilder()
                 .maximumSize(maxEntries)
                 .expireAfter(new Expiry<String, Window>() {
                     @Override
-                    public long expireAfterCreate(@NonNull String key, @NonNull Window value, long currentTime) {
+                    public long expireAfterCreate(String key, Window value, long currentTime) {
                         return Math.max(1L, value.expiresAtNanos() - currentTime);
                     }
 
                     @Override
-                    public long expireAfterUpdate(@NonNull String key, @NonNull Window value, long currentTime, long currentDuration) {
+                    public long expireAfterUpdate(String key, Window value, long currentTime, long currentDuration) {
                         return Math.max(1L, value.expiresAtNanos() - currentTime);
                     }
 
                     @Override
-                    public long expireAfterRead(@NonNull String key, @NonNull Window value, long currentTime, long currentDuration) {
+                    public long expireAfterRead(String key, Window value, long currentTime, long currentDuration) {
                         return currentDuration;
                     }
                 })
@@ -48,7 +49,7 @@ public final class CaffeineWindowCounterStore implements WindowCounterStore {
     }
 
     @Override
-    public @NonNull WindowCount inspect(@NonNull String key) {
+    public WindowCount inspect(String key) {
         final Window current = windows.getIfPresent(key);
         if (current == null) {
             return WindowCount.EMPTY;
@@ -66,8 +67,8 @@ public final class CaffeineWindowCounterStore implements WindowCounterStore {
     }
 
     @Override
-    public @NonNull WindowCount increment(@NonNull String key, @NonNull Duration window) {
-        final AtomicReference<WindowCount> result = new AtomicReference<>();
+    public WindowCount increment(String key, Duration window) {
+        final AtomicReference<@Nullable WindowCount> result = new AtomicReference<>();
         windows.asMap().compute(key, (ignored, current) -> {
             final long now = nanoClock.getAsLong();
             final Window updated = (current == null || current.isExpired(now))
@@ -84,11 +85,11 @@ public final class CaffeineWindowCounterStore implements WindowCounterStore {
         });
 
 
-        return result.get();
+        return Objects.requireNonNull(result.get());
     }
 
     @Override
-    public void reset(@NonNull String key) {
+    public void reset(String key) {
         windows.invalidate(key);
     }
 }

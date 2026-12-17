@@ -3,6 +3,7 @@ package org.dsqrwym.langora.auth.service;
 import lombok.RequiredArgsConstructor;
 import org.dsqrwym.langora.infrastructure.security.properties.CsrfProperties;
 import org.dsqrwym.langora.infrastructure.util.HashUtils;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -26,7 +27,7 @@ public class AuthCsrfService {
     /**
      * Validates the CSRF token against the session id in constant time.
      */
-    public boolean validateCsrfToken(UUID sessionId, String csrfToken) {
+    public boolean validateCsrfToken(@Nullable UUID sessionId, @Nullable String csrfToken) {
         if (!StringUtils.hasText(csrfToken) || sessionId == null) {
             return false;
         }

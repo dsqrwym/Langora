@@ -98,7 +98,7 @@ public class RedisPublicContentCache implements PublicContentCache {
     }
 
     @Override
-    public <T> @Nullable T getOrLoad(String namespace, String key, Duration ttl, Class<T> type, Supplier<T> loader) {
+    public <T> @Nullable T getOrLoad(String namespace, String key, Duration ttl, Class<T> type, Supplier<@Nullable T> loader) {
         final long until = degradedUntilNanos.get();
         if (until != 0L && nanoClock.getAsLong() - until < 0L) {
             return loader.get();
@@ -111,6 +111,8 @@ public class RedisPublicContentCache implements PublicContentCache {
         final String version;
         try {
             final String raw = redis.execute(GET_VERSIONED_SCRIPT, List.of(verKey), dataKeyPrefix, dataKeySuffix);
+            // RedisScript<T> lacks a @Nullable bound Lua nil/pipelining/mocks still return null
+            //noinspection ConstantValue
             if (raw == null) {
                 return loader.get();
             }

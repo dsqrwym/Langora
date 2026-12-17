@@ -2,7 +2,6 @@ package org.dsqrwym.langora.auth.jwt;
 
 import org.dsqrwym.langora.auth.UserTypes;
 import org.dsqrwym.langora.infrastructure.jooq.enums.AdminUserRole;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -38,7 +37,6 @@ public record UserJwtPayload(
     }
 
     @Override
-    @NonNull
     public Collection<? extends GrantedAuthority> getAuthorities() {
         // roles non-null and non-empty is enforced by UserJwtAuthenticationConverter before this is called
         List<GrantedAuthority> authorities = new ArrayList<>(roles.size() + 1);
@@ -58,7 +56,6 @@ public record UserJwtPayload(
     }
 
     @Override
-    @NonNull
     public String getUsername() {
         return username;
     }

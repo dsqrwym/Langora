@@ -27,9 +27,6 @@ public record JwtProperties(
      */
     @AssertTrue(message = "refreshTokenExpiration must be greater than accessTokenExpiration")
     public boolean isRefreshTokenLongerThanAccessToken() {
-        if (accessTokenExpiration == null || refreshTokenExpiration == null) {
-            return true; // @NotNull reports the missing value
-        }
         return refreshTokenExpiration.compareTo(accessTokenExpiration) > 0;
     }
 }

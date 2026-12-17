@@ -2,7 +2,6 @@ package org.dsqrwym.langora.infrastructure.web;
 
 import io.netty.util.NetUtil;
 import jakarta.servlet.http.HttpServletRequest;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.net.Inet4Address;
@@ -20,15 +19,15 @@ public final class ClientIpResolver {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
     }
 
-    public static @NonNull String forAudit(final @NonNull HttpServletRequest req) {
+    public static String forAudit(final HttpServletRequest req) {
         return normalize(req.getRemoteAddr());
     }
 
-    public static @NonNull String forRateLimit(final @NonNull HttpServletRequest req) {
+    public static String forRateLimit(final HttpServletRequest req) {
         return toBucketKey(req.getRemoteAddr());
     }
 
-    public static @NonNull String toBucketKey(@Nullable final String ip) {
+    public static String toBucketKey(final @Nullable String ip) {
         final InetAddress inetAddress = parse(ip);
         if (inetAddress == null) {
             return UNKNOWN;
@@ -51,7 +50,7 @@ public final class ClientIpResolver {
      * @param ip IP address
      * @return The String representation of an InetAddress or "unknown" if the input is null or invalid
      */
-    public static @NonNull String normalize(@Nullable final String ip) {
+    public static String normalize(final @Nullable String ip) {
         final InetAddress inetAddress = parse(ip);
         return inetAddress == null ? UNKNOWN : NetUtil.toAddressString(inetAddress);
     }
@@ -62,7 +61,7 @@ public final class ClientIpResolver {
      * @param ip IP address
      * @return InetAddress
      */
-    private static @Nullable InetAddress parse(@Nullable final String ip) {
+    private static @Nullable InetAddress parse(final @Nullable String ip) {
         if (ip == null || ip.isBlank() || ip.length() > MAX_IP_LENGTH || ip.indexOf('%') >= 0) {
             return null;
         }

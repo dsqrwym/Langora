@@ -7,13 +7,11 @@ import lombok.RequiredArgsConstructor;
 import org.dsqrwym.langora.auth.jwt.UserJwtPayload;
 import org.dsqrwym.langora.infrastructure.ratelimit.RateLimitService;
 import org.dsqrwym.langora.infrastructure.web.ClientIpResolver;
-import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-@NullMarked
 @RequiredArgsConstructor
 public class RateLimitInterceptor implements HandlerInterceptor {
     private final RateLimitService rateLimitService;

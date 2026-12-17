@@ -4,13 +4,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.dsqrwym.langora.infrastructure.counter.WindowCounterStore;
 import org.dsqrwym.langora.infrastructure.web.exception.RateLimitedException;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-@NullMarked
 @Slf4j
 @RequiredArgsConstructor
 public class RateLimitService {

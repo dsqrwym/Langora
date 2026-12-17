@@ -6,6 +6,7 @@ import org.dsqrwym.langora.infrastructure.jooq.enums.AdminUserStatus;
 import org.jooq.DSLContext;
 import org.jooq.Record6;
 import org.jooq.SelectSelectStep;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -49,9 +50,12 @@ public class AuthAdminRepository {
                 .fetchOptional(mapping(SelectedAdminUser::new));
     }
 
-    public Optional<SelectedAdminUser> findByUsernameOrEmail(String username, String email) {
+    public Optional<SelectedAdminUser> findByUsernameOrEmail(@Nullable String username, @Nullable String email) {
         if (username != null && !username.isBlank()) {
             return findByUsername(username);
+        }
+        if (email == null || email.isBlank()) {
+            return Optional.empty();
         }
         return findByEmail(email);
     }

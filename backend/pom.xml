@@ -59,6 +59,12 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- JSpecify Nullness annotations -->
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+        </dependency>
+
         <!-- Netty Net Util for Ip Address Analysis -->
         <dependency>
             <groupId>io.netty</groupId>

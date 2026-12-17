@@ -16,16 +16,15 @@ import java.util.Map;
 public record RateLimitProperties(
         @DefaultValue("true") boolean enabled,
         @DefaultValue("memory") @NotNull Store store,
-        @NotNull @Valid RateLimitRule defaultRule,
+        @DefaultValue() @NotNull @Valid RateLimitRule defaultRule,
         Map<@NotNull RateLimitRules, @NotNull @Valid RateLimitRule> rules,
         /* 100 000 ≈ 20+ MB */
         @DefaultValue("100000") @Positive long maxLocalEntries,
         @DefaultValue("30s") @NotNull @DurationMin(seconds = 1) Duration redisDegradedCooldown
 ) {
-    private static final RateLimitRule DEFAULT_RULE = new RateLimitRule(600, Duration.ofMinutes(1));
 
+    @SuppressWarnings("ConstantValue")
     public RateLimitProperties {
-        defaultRule = defaultRule == null ? DEFAULT_RULE : defaultRule;
         rules = rules == null ? Map.of() : Map.copyOf(rules);
     }
 

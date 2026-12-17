@@ -6,7 +6,6 @@ import org.dsqrwym.langora.infrastructure.jooq.enums.AdminUserRole;
 import org.dsqrwym.langora.infrastructure.jooq.enums.AdminUserStatus;
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.AdminUsersRecord;
 import org.jooq.DSLContext;
-import org.jspecify.annotations.NonNull;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -15,6 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
+import java.util.Objects;
 
 import static org.dsqrwym.langora.infrastructure.jooq.Tables.ADMIN_USERS;
 
@@ -29,7 +29,7 @@ public class SuperAdminBootstrapRunner implements ApplicationRunner {
     private final TransactionTemplate tx;
 
     @Override
-    public void run(@NonNull ApplicationArguments args) {
+    public void run(ApplicationArguments args) {
         if (!properties.enabled()) {
             log.info("[Boostrap] Super admin bootstrap is disabled by configuration");
             if (properties.credentialsIgnored()) {
@@ -37,6 +37,10 @@ public class SuperAdminBootstrapRunner implements ApplicationRunner {
             }
             return;
         }
+
+        final String email = Objects.requireNonNull(properties.email());
+        final String username = Objects.requireNonNull(properties.username());
+        final String password = Objects.requireNonNull(properties.password());
 
         tx.executeWithoutResult(ignored -> {
 
@@ -55,8 +59,8 @@ public class SuperAdminBootstrapRunner implements ApplicationRunner {
                         db.selectOne()
                                 .from(ADMIN_USERS)
                                 .where(
-                                        ADMIN_USERS.USERNAME.equal(properties.username())
-                                                .or(ADMIN_USERS.EMAIL.equalIgnoreCase(properties.email()))
+                                        ADMIN_USERS.USERNAME.equal(username)
+                                                .or(ADMIN_USERS.EMAIL.equalIgnoreCase(email))
                                 )
                 );
 
@@ -67,7 +71,7 @@ public class SuperAdminBootstrapRunner implements ApplicationRunner {
                     );
                 }
 
-                log.info("[Bootstrap] No SUPER_ADMIN. Creating '{}'.", properties.username());
+                log.info("[Bootstrap] No SUPER_ADMIN. Creating '{}'.", username);
 
                 db.insertInto(ADMIN_USERS,
                                 ADMIN_USERS.EMAIL,
@@ -77,9 +81,9 @@ public class SuperAdminBootstrapRunner implements ApplicationRunner {
                                 ADMIN_USERS.STATUS,
                                 ADMIN_USERS.CREATED_AT
                         )
-                        .values(properties.email(),
-                                properties.username(),
-                                passwordEncoder.encode(properties.password()),
+                        .values(email,
+                                username,
+                                passwordEncoder.encode(password),
                                 AdminUserRole.SUPER_ADMIN,
                                 AdminUserStatus.ACTIVE,
                                 now
@@ -93,7 +97,7 @@ public class SuperAdminBootstrapRunner implements ApplicationRunner {
             if (properties.overrideExistingPassword()) {
                 log.warn("[Bootstrap] SUPER_ADMIN id={} exists. Overriding password.", id);
                 db.update(ADMIN_USERS)
-                        .set(ADMIN_USERS.PASSWORD_HASH, passwordEncoder.encode(properties.password()))
+                        .set(ADMIN_USERS.PASSWORD_HASH, passwordEncoder.encode(password))
                         .set(ADMIN_USERS.STATUS, AdminUserStatus.ACTIVE)
                         .set(ADMIN_USERS.UPDATED_AT, now)
                         .where(ADMIN_USERS.ID.eq(id))

@@ -1,15 +1,14 @@
 package org.dsqrwym.langora.auth.admin.service;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.dsqrwym.langora.audit.OperationLogRepository;
 import org.dsqrwym.langora.audit.auth.AuthAuditEvents;
 import org.dsqrwym.langora.auth.UserTypes;
 import org.dsqrwym.langora.auth.admin.config.AuthAdminSessionProperties;
-import org.dsqrwym.langora.auth.dto.LoginRequestDto;
-import org.dsqrwym.langora.auth.dto.LoginResponseDto;
 import org.dsqrwym.langora.auth.admin.repository.AuthAdminRepository;
 import org.dsqrwym.langora.auth.admin.repository.AuthAdminSessionRepository;
+import org.dsqrwym.langora.auth.dto.LoginRequestDto;
+import org.dsqrwym.langora.auth.dto.LoginResponseDto;
 import org.dsqrwym.langora.auth.dto.RefreshTokenResponse;
 import org.dsqrwym.langora.auth.jwt.GeneratedToken;
 import org.dsqrwym.langora.auth.jwt.JwtTokenService;
@@ -26,7 +25,7 @@ import org.dsqrwym.langora.infrastructure.web.exception.CaptchaException;
 import org.dsqrwym.langora.infrastructure.web.exception.ConflictException;
 import org.dsqrwym.langora.infrastructure.web.exception.ForbiddenException;
 import org.dsqrwym.langora.infrastructure.web.exception.UnauthorizedException;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -37,7 +36,6 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthAdminService {
@@ -52,7 +50,7 @@ public class AuthAdminService {
     private final LoginAttemptService loginAttemptService;
     private final CaptchaVerifier captchaVerifier;
 
-    public LoginResponseDto login(@NonNull LoginRequestDto loginDto, String lastIp, String userAgent, String deviceName) {
+    public LoginResponseDto login(LoginRequestDto loginDto, String lastIp, String userAgent, @Nullable String deviceName) {
         final Instant now = Instant.now();
 
         final boolean captchaRequired = loginAttemptService.checkIp(lastIp) && captchaVerifier.enabled();
@@ -266,7 +264,7 @@ public class AuthAdminService {
     private void revokeAllSessions(
             AuthAdminSessionRepository.SelectedSessionWithUser session,
             AdminSessionRevocationReason reason,
-            Long secondsSinceLastActive,
+            @Nullable Long secondsSinceLastActive,
             String lastIp,
             String userAgent,
             Instant now

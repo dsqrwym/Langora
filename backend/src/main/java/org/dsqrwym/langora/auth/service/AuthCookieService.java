@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.dsqrwym.langora.infrastructure.security.properties.CookieProperties;
 import org.dsqrwym.langora.infrastructure.security.properties.JwtProperties;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
@@ -16,7 +17,7 @@ public class AuthCookieService {
 
     private final CookieProperties cookieProperties;
     private final JwtProperties jwtProperties;
-    private final String cookieDomain;
+    private final @Nullable String cookieDomain;
 
     public AuthCookieService(CookieProperties cookieProperties, JwtProperties jwtProperties) {
         this.cookieProperties = cookieProperties;
@@ -64,7 +65,7 @@ public class AuthCookieService {
         response.addHeader(HttpHeaders.SET_COOKIE, refreshBuilder.build().toString());
     }
 
-    public String extractRefreshToken(HttpServletRequest request) {
+    public @Nullable String extractRefreshToken(HttpServletRequest request) {
         final jakarta.servlet.http.Cookie[] cookies = request.getCookies();
         if (cookies == null) {
             return null;

@@ -1,5 +1,7 @@
 package org.dsqrwym.langora.infrastructure.security.captcha.verifier;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * 不开启 CAPTCHA 就会提供这个
  */
@@ -29,7 +31,7 @@ public final class NoopCaptchaVerifier implements CaptchaVerifier {
     }
 
     @Override
-    public void verify(String token, String remoteIp) {
+    public void verify(@Nullable String token, String remoteIp) {
 
     }
 }

@@ -1,7 +1,6 @@
 package org.dsqrwym.langora.auth.jwt;
 
 import lombok.Getter;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
@@ -15,9 +14,9 @@ import java.util.Collection;
 public class UserJwtAuthenticationToken extends AbstractAuthenticationToken {
     private final UserJwtPayload principal;
     @Getter
-    private final Jwt token;
+    private final @Nullable Jwt token;
 
-    public UserJwtAuthenticationToken(UserJwtPayload principal, Jwt token, Collection<? extends GrantedAuthority> authorities) {
+    public UserJwtAuthenticationToken(UserJwtPayload principal, @Nullable Jwt token, Collection<? extends GrantedAuthority> authorities) {
         super(authorities);
         this.principal = principal;
         this.token = token;
@@ -32,7 +31,7 @@ public class UserJwtAuthenticationToken extends AbstractAuthenticationToken {
 
     // principal is always set in the constructor — never null despite parent's @Nullable contract
     @Override
-    public @NonNull UserJwtPayload getPrincipal() {
+    public UserJwtPayload getPrincipal() {
         return principal;
     }
 

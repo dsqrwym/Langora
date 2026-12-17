@@ -19,6 +19,7 @@ public record CacheProperties(
         @DefaultValue("1000") @Positive long maxLocalEntries,
         @DefaultValue("30s") @NotNull @DurationMin(seconds = 1) Duration redisDegradedCooldown
 ) {
+    @SuppressWarnings("ConstantValue")
     public CacheProperties {
         namespaceTtls = namespaceTtls == null ? Map.of() : Map.copyOf(namespaceTtls);
     }

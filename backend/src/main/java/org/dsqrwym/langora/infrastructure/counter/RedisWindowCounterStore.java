@@ -1,6 +1,5 @@
 package org.dsqrwym.langora.infrastructure.counter;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -31,19 +30,21 @@ public final class RedisWindowCounterStore implements WindowCounterStore {
     private final StringRedisTemplate redis;
     private final String keyPrefix;
 
-    public RedisWindowCounterStore(final @NonNull StringRedisTemplate redis, final @NonNull String keyPrefix) {
+    public RedisWindowCounterStore(final StringRedisTemplate redis, final String keyPrefix) {
         this.redis = redis;
         this.keyPrefix = keyPrefix;
     }
 
     @Override
-    public @NonNull WindowCount inspect(@NonNull String key) {
+    public WindowCount inspect(String key) {
         return parse(redis.execute(INSPECT_SCRIPT, List.of(keyPrefix + key)));
     }
 
     @Override
-    public @NonNull WindowCount increment(@NonNull String key, @NonNull Duration window) {
+    public WindowCount increment(String key, Duration window) {
         final String payload = redis.execute(INCREMENT_SCRIPT, List.of(keyPrefix + key), Long.toString(Math.max(1L, window.toMillis())));
+        // RedisScript<T> lacks a @Nullable bound Lua nil/pipelining/mocks still return null
+        //noinspection ConstantValue
         if (payload == null || payload.isEmpty()) {
             throw new IllegalStateException("Redis counter increment script returned empty payload");
         }
@@ -52,11 +53,11 @@ public final class RedisWindowCounterStore implements WindowCounterStore {
     }
 
     @Override
-    public void reset(@NonNull String key) {
+    public void reset(String key) {
         redis.delete(keyPrefix + key);
     }
 
-    private static @NonNull WindowCount parse(final @Nullable String value) {
+    private static WindowCount parse(final @Nullable String value) {
         if (value == null || value.isBlank()) {
             return WindowCount.EMPTY;
         }

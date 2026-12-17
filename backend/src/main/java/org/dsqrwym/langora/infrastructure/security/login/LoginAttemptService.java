@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.dsqrwym.langora.infrastructure.counter.WindowCounterStore;
 import org.dsqrwym.langora.infrastructure.web.ClientIpResolver;
 import org.dsqrwym.langora.infrastructure.web.exception.RateLimitedException;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 先 CAPTCHA 后 IP 以及 账号锁
@@ -23,7 +24,7 @@ public class LoginAttemptService {
      * @param ip IP 地址
      * @return 是否需要 CAPTCHA
      */
-    public boolean checkIp(String ip) {
+    public boolean checkIp(@Nullable String ip) {
         final WindowCounterStore.WindowCount state = store.inspect(ipKey(ip));
 
         if (state.reached(properties.ipBlockThreshold())) {
@@ -34,7 +35,7 @@ public class LoginAttemptService {
         return state.reached(properties.captchaThreshold());
     }
 
-    public void recordIpFailure(String ip) {
+    public void recordIpFailure(@Nullable String ip) {
         final WindowCounterStore.WindowCount state = store.increment(ipKey(ip), properties.window());
         if (state.reached(properties.captchaThreshold())) {
             log.debug("[LoginAttemptService] IP {} reached the CAPTCHA threshold({} failures)", ip, state.count());
@@ -64,7 +65,7 @@ public class LoginAttemptService {
     /**
      * null/空白统一成 unknown，避免 "ip:null" 和 "ip:" 变成两个独立的计数器。
      */
-    private static String ipKey(String ip) {
+    private static String ipKey(@Nullable String ip) {
         return IP_KEY_PREFIX + ClientIpResolver.toBucketKey(ip);
     }
 }

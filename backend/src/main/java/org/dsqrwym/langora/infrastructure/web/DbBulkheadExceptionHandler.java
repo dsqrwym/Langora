@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class DbBulkheadExceptionHandler {
     @ExceptionHandler(RateLimitedException.class)
-    public ResponseEntity<ApiResponse<Void>> onRateLimited(RateLimitedException ex) {
+    public ResponseEntity<ApiResponse<@Nullable Void>> onRateLimited(RateLimitedException ex) {
         return ResponseEntity.status(ex.status)
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.retryAfterSeconds))
                 .body(ApiResponse.error(ex.status, ex.code, null));
@@ -27,7 +27,7 @@ public class DbBulkheadExceptionHandler {
      * {@code DataAccessException}, so the rejection may reach MVC wrapped.
      */
     @ExceptionHandler({org.jooq.exception.DataAccessException.class, org.springframework.dao.DataAccessException.class})
-    public ResponseEntity<ApiResponse<Void>> onDataAccess(RuntimeException ex) {
+    public ResponseEntity<ApiResponse<@Nullable Void>> onDataAccess(RuntimeException ex) {
         RateLimitedException limited = findRateLimited(ex);
         if (limited != null) {
             return onRateLimited(limited);

@@ -22,6 +22,7 @@ import org.dsqrwym.langora.infrastructure.web.ClientIpResolver;
 import org.dsqrwym.langora.infrastructure.web.ErrorCode;
 import org.dsqrwym.langora.infrastructure.web.exception.ForbiddenException;
 import org.dsqrwym.langora.infrastructure.web.exception.UnauthorizedException;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.util.StringUtils;
@@ -50,7 +51,7 @@ public class AuthAdminController {
 
         LoginResponseDto response = authAdminService.login(loginRequestDto, ClientIpResolver.forAudit(req), userAgent, DeviceNameResolver.resolveFromUserAgent(userAgent));
 
-        cookieService.attachAuthCookies(res, response.getRefreshToken());
+        cookieService.attachAuthCookies(res, Objects.requireNonNull(response.getRefreshToken()));
         // In webs do not need to return refresh token in JSON
         // Web 端不需要在 JSON 里返回 refresh token，只放在 HttpOnly Cookie 中
         response.setRefreshToken(null);
@@ -72,7 +73,7 @@ public class AuthAdminController {
             throw new UnauthorizedException(ErrorCode.AUTH_REFRESH_TOKEN_MISSING);
         }
 
-        UUID sessionId;
+        final UUID sessionId;
         try {
             sessionId = jwtService.verifyAndExtractSessionId(refreshToken);
         } catch (UnauthorizedException e) {
@@ -95,7 +96,7 @@ public class AuthAdminController {
             RefreshTokenResponse response = authAdminService.refreshToken(
                     refreshToken, ClientIpResolver.forAudit(req), userAgent);
 
-            cookieService.attachAuthCookies(res, response.getRefreshToken());
+            cookieService.attachAuthCookies(res, Objects.requireNonNull(response.getRefreshToken()));
             response.setRefreshToken(null);
             response.setCsrfToken(csrfService.generateCsrfToken(sessionId));
 
@@ -109,7 +110,7 @@ public class AuthAdminController {
     }
 
     @PostMapping("/logout")
-    public ApiResponse<Void> logout(
+    public ApiResponse<@Nullable Void> logout(
             @AuthenticationPrincipal UserJwtPayload payload,
             HttpServletRequest req, HttpServletResponse res) {
 

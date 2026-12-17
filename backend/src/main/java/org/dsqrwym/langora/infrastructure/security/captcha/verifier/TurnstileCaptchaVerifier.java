@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.dsqrwym.langora.infrastructure.security.captcha.CaptchaProperties;
 import org.dsqrwym.langora.infrastructure.security.captcha.TurnstileResponse;
 import org.dsqrwym.langora.infrastructure.web.exception.CaptchaException;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.MediaType;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -61,7 +62,7 @@ public class TurnstileCaptchaVerifier implements CaptchaVerifier {
     }
 
     @Override
-    public void verify(String token, String remoteIp) {
+    public void verify(@Nullable String token, String remoteIp) {
         if (!StringUtils.hasText(token)) {
             throw CaptchaException.required();
         }

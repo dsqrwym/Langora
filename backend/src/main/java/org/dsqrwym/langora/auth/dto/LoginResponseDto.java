@@ -1,6 +1,7 @@
 package org.dsqrwym.langora.auth.dto;
 
 import org.dsqrwym.langora.auth.UserTypes;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
@@ -8,8 +9,8 @@ import java.util.UUID;
 @lombok.Data
 public class LoginResponseDto {
     private String accessToken;
-    private String refreshToken;
-    private String csrfToken;
+    private @Nullable String refreshToken;
+    private @Nullable String csrfToken;
     private Long userId;
     private String username;
     private String email;
