@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 class RateLimitConfigTest {
@@ -33,6 +34,17 @@ class RateLimitConfigTest {
             assertNotNull(context.getBean(RateLimitService.class));
             assertNotNull(context.getBean(RateLimitInterceptor.class));
         });
+    }
+
+    @Test
+    void disabledRateLimitOmitsInterceptorWhileKeepingService() {
+        contextRunner
+                .withPropertyValues("langora.rate-limit.enabled=false")
+                .run(context -> {
+                    assertNull(context.getStartupFailure());
+                    assertNotNull(context.getBean(RateLimitService.class));
+                    assertTrue(context.getBeansOfType(RateLimitInterceptor.class).isEmpty());
+                });
     }
 
     @Test

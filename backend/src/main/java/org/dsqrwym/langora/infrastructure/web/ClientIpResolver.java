@@ -28,6 +28,11 @@ public final class ClientIpResolver {
     }
 
     public static String toBucketKey(final @Nullable String ip) {
+        // Hot path, standard dotted-decimal IPv4 needs no InetAddress parsing or String allocation
+        if (ip != null && isCanonicalIpv4(ip)) {
+            return ip;
+        }
+
         final InetAddress inetAddress = parse(ip);
         if (inetAddress == null) {
             return UNKNOWN;
@@ -67,5 +72,49 @@ public final class ClientIpResolver {
         }
 
         return NetUtil.createInetAddressFromIpAddressString(ip);
+    }
+
+    /**
+     * Strictly matches canonical dotted-decimal IPv4
+     * Non-canonical or ambiguous inputs return false and fall back to {@link #parse}
+     */
+    private static boolean isCanonicalIpv4(final String ip) {
+        final int len = ip.length();
+        if (len < 7 || len > 15) {
+            return false;
+        }
+
+        int dots = 0;
+        int segmentLen = 0;
+        int value = 0;
+
+        for (int i = 0; i < len; i++) {
+            final char c = ip.charAt(i);
+            if (c == '.') {
+                if (segmentLen == 0 || dots == 3) {
+                    return false;
+                }
+                dots++;
+                segmentLen = 0;
+                value = 0;
+            } else if (c >= '0' && c <= '9') {
+                if (segmentLen == 1 && value == 0) {
+                    // Reject leading zeros (e.g. "00", "01"); standalone "0" is allowed.
+                    return false;
+                }
+                if (segmentLen == 3) {
+                    return false;
+                }
+                value = value * 10 + (c - '0');
+                if (value > 255) {
+                    return false;
+                }
+                segmentLen++;
+            } else {
+                return false;
+            }
+        }
+
+        return dots == 3 && segmentLen > 0;
     }
 }

@@ -31,6 +31,25 @@ class TraceFilterTest {
     }
 
     @Test
+    void generatedTraceIdsAre32CharLowercaseHexAndDistinct() throws Exception {
+        final MockHttpServletResponse first = new MockHttpServletResponse();
+        final MockHttpServletResponse second = new MockHttpServletResponse();
+
+        filter.doFilter(new MockHttpServletRequest(), first, (req, res) -> {});
+        assertNull(MDC.get(ApiResponse.REQUEST_ID_KEY));
+        filter.doFilter(new MockHttpServletRequest(), second, (req, res) -> {});
+        assertNull(MDC.get(ApiResponse.REQUEST_ID_KEY));
+
+        final String firstId = first.getHeader("X-Trace-Id");
+        final String secondId = second.getHeader("X-Trace-Id");
+        assertNotNull(firstId);
+        assertNotNull(secondId);
+        assertTrue(firstId.matches("[0-9a-f]{32}"), () -> "unexpected trace id: " + firstId);
+        assertTrue(secondId.matches("[0-9a-f]{32}"), () -> "unexpected trace id: " + secondId);
+        assertNotEquals(firstId, secondId);
+    }
+
+    @Test
     void preservesProvidedTraceIdForTrustedUpstreamCompatibility() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("X-Trace-Id", "gateway-trace-42");

@@ -51,6 +51,7 @@ public class RateLimitConfig {
     }
 
     @Bean
+    @ConditionalOnProperty(prefix = "langora.rate-limit", name = "enabled", havingValue = "true", matchIfMissing = true)
     public RateLimitInterceptor rateLimitInterceptor(final RateLimitService rateLimitService) {
         return new RateLimitInterceptor(rateLimitService);
     }

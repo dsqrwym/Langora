@@ -5,6 +5,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ClientIpResolverTest {
 
@@ -52,5 +53,24 @@ class ClientIpResolverTest {
 
         assertNotEquals(ClientIpResolver.forAudit(ipv6RequestA), ClientIpResolver.forAudit(ipv6RequestB));
         assertEquals(ClientIpResolver.forRateLimit(ipv6RequestA), ClientIpResolver.forRateLimit(ipv6RequestB));
+    }
+
+    @Test
+    void toBucketKeyFastPathsCanonicalIpv4AndFallsBackForNonCanonicalOrInvalid() {
+        for (final String ip : new String[]{"0.0.0.0", "255.255.255.255", "10.0.100.200"}) {
+            assertSame(ip, ClientIpResolver.toBucketKey(ip));
+        }
+
+        for (final String invalid : new String[]{
+                "256.0.0.1", "1.2.3", "1.2.3.4.5", "1.2.3.", ".1.2.3", "1..2.3", "1000.0.0.1", "1.2.3.a", " 1.2.3.4 "
+        }) {
+            assertEquals("unknown", ClientIpResolver.toBucketKey(invalid), () -> "expected unknown for " + invalid);
+        }
+
+        for (final String leadingZero : new String[]{"01.2.3.4", "192.168.00.1"}) {
+            final String bucket = ClientIpResolver.toBucketKey(leadingZero);
+            assertEquals(ClientIpResolver.normalize(leadingZero), bucket);
+            assertNotEquals(leadingZero, bucket);
+        }
     }
 }
