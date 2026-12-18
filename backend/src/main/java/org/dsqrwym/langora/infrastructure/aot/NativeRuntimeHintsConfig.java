@@ -258,6 +258,7 @@ public class NativeRuntimeHintsConfig {
             "org.dsqrwym.langora.infrastructure.web.ApiResponse",
             "org.dsqrwym.langora.infrastructure.web.dto.LangQuery",
             "org.dsqrwym.langora.infrastructure.web.dto.ParamErrorDetail",
+            "org.dsqrwym.langora.infrastructure.web.dto.RateLimitErrorDetail",
             "org.dsqrwym.langora.infrastructure.web.dto.ValidationErrorDetail",
             "org.dsqrwym.langora.infrastructure.security.captcha.TurnstileResponse",
             "org.dsqrwym.langora.site.dto.SiteDto",

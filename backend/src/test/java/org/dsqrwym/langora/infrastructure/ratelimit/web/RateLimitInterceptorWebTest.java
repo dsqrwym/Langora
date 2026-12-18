@@ -64,7 +64,8 @@ class RateLimitInterceptorWebTest {
                 }))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"))
-                .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+                .andExpect(jsonPath("$.code").value("RATE_LIMITED"))
+                .andExpect(jsonPath("$.data.retryAfterSeconds").isNumber());
 
         // Different IP keeps its own independent quota
         mockMvc.perform(get("/public/ping").with(req -> {

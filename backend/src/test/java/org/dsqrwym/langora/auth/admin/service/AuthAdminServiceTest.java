@@ -203,8 +203,8 @@ class AuthAdminServiceTest {
     }
 
     @Test
-    void loginChecksAccountLockBeforeVerifyingCaptcha() {
-        LoginRequestDto request = loginRequestWithCaptcha("token");
+    void loginVerifiesCaptchaBeforeCheckingAccountLock() {
+        final LoginRequestDto request = loginRequestWithCaptcha("token");
         given(loginAttemptService.checkIp("127.0.0.1")).willReturn(true);
         given(captchaVerifier.enabled()).willReturn(true);
         given(adminRepository.findByUsernameOrEmail(request.username(), request.email()))
@@ -212,28 +212,30 @@ class AuthAdminServiceTest {
         doThrow(new RateLimitedException(Duration.ofSeconds(30)))
                 .when(loginAttemptService).checkAccount(adminKey(USER_ID));
 
-        RateLimitedException exception = assertThrows(RateLimitedException.class,
+        final RateLimitedException exception = assertThrows(RateLimitedException.class,
                 () -> service.login(request, "127.0.0.1", "ua", "device"));
 
         assertEquals(30, exception.retryAfterSeconds);
-        then(captchaVerifier).should(never()).verify(any(), any());
+        final var order = inOrder(captchaVerifier, adminRepository, loginAttemptService);
+        order.verify(captchaVerifier).verify("token", "127.0.0.1");
+        order.verify(adminRepository).findByUsernameOrEmail(request.username(), request.email());
+        order.verify(loginAttemptService).checkAccount(adminKey(USER_ID));
         then(passwordEncoder).shouldHaveNoInteractions();
     }
 
     @Test
-    void loginRejectsInvalidCaptchaBeforePasswordCheck() {
-        LoginRequestDto request = loginRequestWithCaptcha("token");
+    void loginRejectsInvalidCaptchaBeforeLookingUpUser() {
+        final LoginRequestDto request = loginRequestWithCaptcha("token");
         given(loginAttemptService.checkIp("127.0.0.1")).willReturn(true);
         given(captchaVerifier.enabled()).willReturn(true);
-        given(adminRepository.findByUsernameOrEmail(request.username(), request.email()))
-                .willReturn(Optional.of(activeUser()));
         doThrow(CaptchaException.invalid())
                 .when(captchaVerifier).verify("token", "127.0.0.1");
 
-        CaptchaException exception = assertThrows(CaptchaException.class,
+        final CaptchaException exception = assertThrows(CaptchaException.class,
                 () -> service.login(request, "127.0.0.1", "ua", "device"));
 
         assertEquals(ErrorCode.AUTH_CAPTCHA_INVALID, exception.code);
+        then(adminRepository).shouldHaveNoInteractions();
         then(passwordEncoder).shouldHaveNoInteractions();
         then(loginAttemptService).should(never()).recordAccountFailure(any());
         then(loginAttemptService).should(never()).recordIpFailure(any());

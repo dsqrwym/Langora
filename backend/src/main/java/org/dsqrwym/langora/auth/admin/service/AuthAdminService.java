@@ -55,18 +55,17 @@ public class AuthAdminService {
 
         final boolean captchaRequired = loginAttemptService.checkIp(lastIp) && captchaVerifier.enabled();
 
-        if (captchaRequired && !StringUtils.hasText(loginDto.captchaToken())) {
-            throw CaptchaException.required();
+        if (captchaRequired){
+            if (!StringUtils.hasText(loginDto.captchaToken())){
+                throw CaptchaException.required();
+            }
+
+            // catcha 在 adminUser 查询 和 bcrypt 前避免消耗
+            captchaVerifier.verify(loginDto.captchaToken(), lastIp);
         }
 
         final Optional<AuthAdminRepository.SelectedAdminUser> found = adminRepository.findByUsernameOrEmail(loginDto.username(), loginDto.email());
-
         found.ifPresent(user -> loginAttemptService.checkAccount(adminAccountKey(user.id())));
-
-        if (captchaRequired) {
-            // catcha 在 bcrypt 前避免消耗
-            captchaVerifier.verify(loginDto.captchaToken(), lastIp);
-        }
 
         final AuthAdminRepository.SelectedAdminUser adminUserSnapshot = found.orElseGet(() -> {
             // if isEmpty() 如果查询结果为空

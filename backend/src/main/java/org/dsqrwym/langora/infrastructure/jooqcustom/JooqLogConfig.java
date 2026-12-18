@@ -5,7 +5,7 @@ import org.springframework.boot.jooq.autoconfigure.DefaultConfigurationCustomize
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-@Configuration
+@Configuration(proxyBeanMethods = false)
 public class JooqLogConfig {
     @Bean
     public DefaultConfigurationCustomizer defaultConfigurationCustomizer() {

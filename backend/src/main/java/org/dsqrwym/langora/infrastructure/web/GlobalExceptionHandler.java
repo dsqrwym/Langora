@@ -2,9 +2,11 @@ package org.dsqrwym.langora.infrastructure.web;
 
 import jakarta.validation.ConstraintViolationException;
 import org.dsqrwym.langora.infrastructure.web.dto.ParamErrorDetail;
+import org.dsqrwym.langora.infrastructure.web.dto.RateLimitErrorDetail;
 import org.dsqrwym.langora.infrastructure.web.dto.ValidationErrorDetail;
 import org.dsqrwym.langora.infrastructure.web.exception.BusinessException;
 import org.dsqrwym.langora.infrastructure.web.exception.RateLimitedException;
+import org.jooq.exception.DataAccessException;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -39,8 +41,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception ex, @Nullable Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request
     ) {
-        HttpStatus resolvedStatus = HttpStatus.resolve(status.value());
-        HttpStatus responseStatus = resolvedStatus != null ? resolvedStatus : HttpStatus.INTERNAL_SERVER_ERROR;
+        final HttpStatus resolvedStatus = HttpStatus.resolve(status.value());
+        final HttpStatus responseStatus = resolvedStatus != null ? resolvedStatus : HttpStatus.INTERNAL_SERVER_ERROR;
 
         return ResponseEntity.status(responseStatus).headers(headers).body(
                 ApiResponse.error(responseStatus, ErrorCode.fromHttpStatus(responseStatus), null)
@@ -61,7 +63,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      */
     @Override
     protected @Nullable ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        List<ValidationErrorDetail> details = new ArrayList<>();
+        final List<ValidationErrorDetail> details = new ArrayList<>();
         ex.getBindingResult().getFieldErrors().forEach(error -> details.add(
                 new ValidationErrorDetail(error.getField(), validationCode(error.getCode()), error.getDefaultMessage())
         ));
@@ -87,16 +89,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      */
     @Override
     protected @Nullable ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        List<ParamErrorDetail> details = ex.getParameterValidationResults().stream()
-                .map(
-                        error -> new ParamErrorDetail(
-                                String.valueOf(error.getMethodParameter().getParameterName()),
-                                ErrorCode.VALIDATION_INVALID_VALUE
-                        )
-                )
-                .toList();
-        return ResponseEntity.badRequest().body(
-                ApiResponse.error(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, details)
+        final List<ParamErrorDetail> details = new ArrayList<>();
+        ex.getParameterValidationResults().forEach(result -> {
+            final String param = String.valueOf(result.getMethodParameter().getParameterName());
+            result.getResolvableErrors().forEach(error -> {
+                // Spring's DefaultMessageCodesResolver puts the bare constraint name like "Min", "Pattern"
+                final String[] codes = error.getCodes();
+                // MessageSourceResolvable.getCodes() 最后一个元素就是约束注解短名
+                final String constraintName = (codes != null && codes.length > 0)
+                        ? codes[codes.length - 1]
+                        : null;
+                details.add(new ParamErrorDetail(param, validationCode(constraintName)));
+            });
+        });
+
+        return ResponseEntity.status(status).headers(headers).body(
+                ApiResponse.error(status, ErrorCode.VALIDATION_FAILED, details)
         );
     }
 
@@ -149,10 +157,27 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(RateLimitedException.class)
-    public ResponseEntity<ApiResponse<@Nullable Void>> onRateLimited(RateLimitedException ex) {
+    public ResponseEntity<ApiResponse<RateLimitErrorDetail>> onRateLimited(RateLimitedException ex) {
         return ResponseEntity.status(ex.status)
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.retryAfterSeconds))
-                .body(ApiResponse.error(ex.status, ex.code, null));
+                .body(ApiResponse.error(ex.status, ex.code, new RateLimitErrorDetail(ex.retryAfterSeconds)));
+    }
+
+    /**
+     * jOOQ translates exceptions thrown by {@code ConnectionProvider.acquire()} into its own
+     * {@code DataAccessException}, so a bulkhead rejection may reach MVC wrapped
+     */
+    @ExceptionHandler({DataAccessException.class, org.springframework.dao.DataAccessException.class})
+    public ResponseEntity<? extends ApiResponse<?>> onDataAccess(RuntimeException ex) {
+        final RateLimitedException limitedException = findRateLimited(ex);
+        if (limitedException != null) {
+            return onRateLimited(limitedException);
+        }
+
+        logger.error("Database access failure", ex);
+        return ResponseEntity.internalServerError().body(
+                ApiResponse.error(HttpStatus.INTERNAL_SERVER_ERROR, ErrorCode.INTERNAL_ERROR, null)
+        );
     }
 
     @ExceptionHandler(Exception.class)
@@ -177,4 +202,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         };
     }
 
+    private static @Nullable RateLimitedException findRateLimited(final Throwable ex) {
+        for (Throwable current = ex; current != null; current = current.getCause()) {
+            if (current instanceof RateLimitedException limited) {
+                return limited;
+            }
+        }
+        return null;
+    }
 }

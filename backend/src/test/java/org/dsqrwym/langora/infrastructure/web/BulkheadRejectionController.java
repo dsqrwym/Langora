@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.Duration;
 
 /**
- * Test-only endpoints that always fail, used by {@link DbBulkheadExceptionHandlerTest}.
+ * Test-only endpoints that always fail, used by {@link GlobalExceptionHandlerBulkheadTest}.
  * Kept as a top-level controller because the {@code @WebMvcTest} type filter does not pick up
  * nested controller classes.
  */

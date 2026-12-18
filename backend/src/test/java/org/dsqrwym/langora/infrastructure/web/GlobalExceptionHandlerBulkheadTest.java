@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = BulkheadRejectionController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("test")
-class DbBulkheadExceptionHandlerTest {
+class GlobalExceptionHandlerBulkheadTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -32,7 +32,7 @@ class DbBulkheadExceptionHandlerTest {
                 .andExpect(header().string(HttpHeaders.RETRY_AFTER, "2"))
                 .andExpect(jsonPath("$.status").value(429))
                 .andExpect(jsonPath("$.code").value("RATE_LIMITED"))
-                .andExpect(jsonPath("$.data").doesNotExist());
+                .andExpect(jsonPath("$.data.retryAfterSeconds").value(2));
     }
 
     @Test
@@ -40,7 +40,8 @@ class DbBulkheadExceptionHandlerTest {
         mockMvc.perform(get("/test/translated"))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().string(HttpHeaders.RETRY_AFTER, "2"))
-                .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+                .andExpect(jsonPath("$.code").value("RATE_LIMITED"))
+                .andExpect(jsonPath("$.data.retryAfterSeconds").value(2));
     }
 
     @Test

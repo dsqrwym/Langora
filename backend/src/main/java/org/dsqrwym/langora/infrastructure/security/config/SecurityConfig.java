@@ -19,7 +19,9 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -30,7 +32,7 @@ import java.io.IOException;
 /**
  * Requests rejected by the filter chain never reach DispatcherServlet so they are handled by JsonErrorController
  */
-@Configuration
+@Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
 @EnableMethodSecurity // Enable @PreAuthorize
 @RequiredArgsConstructor
@@ -67,11 +69,17 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JsonMapper jsonMapper,
+            CorsConfigurationSource corsConfigurationSource,
             @Qualifier(JwtConfig.ACCESS_TOKEN_DECODER) JwtDecoder accessTokenDecoder
     ) {
+        final AuthenticationEntryPoint entryPoint = (request, res, ex) ->
+                write(res, HttpStatus.UNAUTHORIZED, ErrorCode.AUTH_ACCESS_TOKEN_INVALID, jsonMapper);
+        final AccessDeniedHandler deniedHandler = (request, res, ex) ->
+                write(res, HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED, jsonMapper);
+
         http
                 .csrf(AbstractHttpConfigurer::disable)
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
@@ -81,11 +89,16 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth ->
                         auth
                                 .requestMatchers(
+                                        HttpMethod.POST,
                                         "/auth/admin/login",
-                                        "/auth/admin/refresh",
-                                        "/auth/captcha/config"
-                                ).permitAll()
-                                .requestMatchers(HttpMethod.GET, "/public/site")
+                                        "/auth/admin/refresh"
+                                )
+                                .permitAll()
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/auth/captcha/config",
+                                        "/public/site"
+                                )
                                 .permitAll()
                                 .anyRequest()
                                 .authenticated()
@@ -98,21 +111,14 @@ public class SecurityConfig {
                                                 .decoder(accessTokenDecoder)
                                                 .jwtAuthenticationConverter(authenticationConverter)
                                 )
-                                .authenticationEntryPoint((request, res, ex) ->
-                                        write(res, HttpStatus.UNAUTHORIZED, ErrorCode.AUTH_ACCESS_TOKEN_INVALID, jsonMapper)
-                                )
-                                .accessDeniedHandler((request, res, ex) ->
-                                        write(res, HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED, jsonMapper)
-                                )
+                                .authenticationEntryPoint(entryPoint)
+                                .accessDeniedHandler(deniedHandler)
                 )
 
                 // Handle authentication and authorization errors
-                .exceptionHandling(error ->
-                        error.authenticationEntryPoint((request, res, ex) ->
-                                write(res, HttpStatus.UNAUTHORIZED, ErrorCode.AUTH_ACCESS_TOKEN_INVALID, jsonMapper)
-                        ).accessDeniedHandler((request, res, ex) ->
-                                write(res, HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED, jsonMapper)
-                        )
+                .exceptionHandling(error -> error
+                        .authenticationEntryPoint(entryPoint)
+                        .accessDeniedHandler(deniedHandler)
                 );
         return http.build();
     }
