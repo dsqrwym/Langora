@@ -10,6 +10,7 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Duration;
 
@@ -23,7 +24,8 @@ import static org.mockito.Mockito.mock;
 class RateLimitConfigTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withUserConfiguration(TestConfig.class);
+            .withUserConfiguration(TestConfig.class)
+            .withBean(JsonMapper.class, JsonMapper::new);
 
     @Test
     void defaultsToCaffeineWindowCounterStore() {

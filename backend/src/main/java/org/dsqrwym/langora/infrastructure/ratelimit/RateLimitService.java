@@ -13,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequiredArgsConstructor
 public class RateLimitService {
     private static final String DEFAULT_KEY_NAME = "default";
+    public static final int ALLOWED = 0;
 
     private final RateLimitProperties properties;
     private final WindowCounterStore store;
@@ -20,8 +21,15 @@ public class RateLimitService {
     private final Set<RateLimitRules> warnedMissingRules = ConcurrentHashMap.newKeySet();
 
     public void enforce(final @Nullable RateLimitRules ruleKey, final String subject) {
+        final int retryAfterSeconds = tryEnforce(ruleKey, subject);
+        if (retryAfterSeconds > ALLOWED) {
+            throw new RateLimitedException(retryAfterSeconds);
+        }
+    }
+
+    public int tryEnforce(final @Nullable RateLimitRules ruleKey, final String subject) {
         if (!properties.enabled()) {
-            return;
+            return ALLOWED;
         }
         final String keyPrefix;
         RateLimitRule rule;
@@ -44,7 +52,9 @@ public class RateLimitService {
 
         final WindowCounterStore.WindowCount count = store.tryAcquire(keyPrefix + ":" + subject, rule.limit(), rule.window());
         if (count.count() > rule.limit()) {
-            throw new RateLimitedException(count.retryAfter());
+            return RateLimitedException.toRetryAfterSeconds(count.retryAfter());
         }
+
+        return ALLOWED;
     }
 }

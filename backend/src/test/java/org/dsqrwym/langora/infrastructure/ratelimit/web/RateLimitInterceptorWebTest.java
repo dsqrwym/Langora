@@ -12,6 +12,7 @@ import org.dsqrwym.langora.infrastructure.ratelimit.RateLimitService;
 import org.dsqrwym.langora.infrastructure.web.GlobalExceptionHandler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -20,6 +21,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.HandlerMethod;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Duration;
 import java.util.List;
@@ -28,6 +30,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -63,7 +66,9 @@ class RateLimitInterceptorWebTest {
                     return req;
                 }))
                 .andExpect(status().isTooManyRequests())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(header().exists("Retry-After"))
+                .andExpect(jsonPath("$.status").value(429))
                 .andExpect(jsonPath("$.code").value("RATE_LIMITED"))
                 .andExpect(jsonPath("$.data.retryAfterSeconds").isNumber());
 
@@ -153,7 +158,7 @@ class RateLimitInterceptorWebTest {
                 Duration.ofSeconds(30)
         );
         final var service = new RateLimitService(props, new CaffeineWindowCounterStore(1_000L));
-        final var interceptor = new RateLimitInterceptor(service);
+        final var interceptor = new RateLimitInterceptor(service, new JsonMapper());
         final var controller = new PublicSampleController();
         final var handler = new HandlerMethod(controller, PublicSampleController.class.getMethod("ping"));
 
@@ -206,7 +211,7 @@ class RateLimitInterceptorWebTest {
         return MockMvcBuilders
                 .standaloneSetup(new PublicSampleController(), new AdminSampleController())
                 .setControllerAdvice(new GlobalExceptionHandler())
-                .addInterceptors(new RateLimitInterceptor(service))
+                .addInterceptors(new RateLimitInterceptor(service, new JsonMapper()))
                 .build();
     }
 

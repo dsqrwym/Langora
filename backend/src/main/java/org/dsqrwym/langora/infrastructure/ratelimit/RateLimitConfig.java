@@ -10,6 +10,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import tools.jackson.databind.json.JsonMapper;
 
 @Configuration(proxyBeanMethods = false)
 public class RateLimitConfig {
@@ -52,7 +53,7 @@ public class RateLimitConfig {
 
     @Bean
     @ConditionalOnProperty(prefix = "langora.rate-limit", name = "enabled", havingValue = "true", matchIfMissing = true)
-    public RateLimitInterceptor rateLimitInterceptor(final RateLimitService rateLimitService) {
-        return new RateLimitInterceptor(rateLimitService);
+    public RateLimitInterceptor rateLimitInterceptor(final RateLimitService rateLimitService, final JsonMapper jsonMapper) {
+        return new RateLimitInterceptor(rateLimitService, jsonMapper);
     }
 }
