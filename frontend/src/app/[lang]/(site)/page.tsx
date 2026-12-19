@@ -1,9 +1,10 @@
-import {LANGUAGE_LABELS, SUPPORTED_LANGUAGES} from "@/i18n/routing";
+import {LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type SupportedLanguage} from "@/i18n/routing";
 import {Link} from "@/i18n/navigation";
-
+import {getCachedSiteShell} from "@/features/site/api/site-server";
 
 export default async function HomePage({params}: PageProps<'/[lang]'>) {
-    const {lang} = await params;
+    const {lang} = await params as { lang: SupportedLanguage };
+    const {schoolName, tagline} = await getCachedSiteShell(lang);
 
     return (
         <div className="mx-auto flex w-full max-w-3xl flex-col justify-center gap-10 px-6 py-16">
@@ -12,12 +13,13 @@ export default async function HomePage({params}: PageProps<'/[lang]'>) {
                     Langora
                 </p>
                 <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-                    Next.js migration scaffold
+                    {schoolName}
                 </h1>
-                <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-                    公网页面走 RSC / SSG，admin 子树保持客户端 SPA 语义。
-                    当前是骨架页，用于验证路由、i18n 与主题是否正确。
-                </p>
+                {tagline && (
+                    <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+                        {tagline}
+                    </p>
+                )}
             </header>
 
             <section className="space-y-3">
@@ -39,20 +41,25 @@ export default async function HomePage({params}: PageProps<'/[lang]'>) {
                 </div>
             </section>
 
-            <nav className="flex flex-wrap items-center gap-3 text-xs">
-                <Link
-                    href="/admin"
-                    className="rounded-md border border-border px-3 py-1.5 font-medium transition-colors hover:bg-muted"
-                >
-                    Admin
-                </Link>
-                <Link
-                    href="/missing-page"
-                    className="rounded-md border border-border px-3 py-1.5 font-medium transition-colors hover:bg-muted"
-                >
-                    404 demo
-                </Link>
-            </nav>
+            <section className="space-y-3">
+                <h2 className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
+                    Pages
+                </h2>
+                <nav className="flex flex-wrap items-center gap-3 text-xs">
+                    <Link
+                        href="/admin"
+                        className="rounded-md border border-border px-3 py-1.5 font-medium transition-colors hover:bg-muted"
+                    >
+                        Admin
+                    </Link>
+                    <Link
+                        href="/missing-page"
+                        className="rounded-md border border-border px-3 py-1.5 font-medium transition-colors hover:bg-muted"
+                    >
+                        404 demo
+                    </Link>
+                </nav>
+            </section>
         </div>
     );
 }

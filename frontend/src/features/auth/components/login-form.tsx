@@ -120,7 +120,7 @@ export function LoginForm(
                 const widgetId = await renderTurnstile(captchaSlot.current, {
                     siteKey: config.data.siteKey,
                     action: config.data.action,
-                    language: locale,
+                    language: locale === "zh" ? "zh-cn" : locale,
                     theme: resolvedTheme,
                     onSuccess: (token) => {
                         if (!cancelled) setCaptchaToken(token);
