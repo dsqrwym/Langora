@@ -70,14 +70,26 @@ export const dismissToast = (id?: string | number): void => {
     toast.dismiss(id);
 };
 
-export const showErrorToast = (
+export function showErrorToast(
     {
         title,
         description,
         position = "top-right",
-        duration = TOAST_DURATION.default,
+        duration = TOAST_DURATION.long,
         id,
     }: ShowToastOptions
-): string | number => {
+): string | number {
     return toast.error(title, {description, duration, id, position});
+}
+
+export function showWarningToast(
+    {
+        title,
+        description,
+        position = "top-right",
+        duration = TOAST_DURATION.short,
+        id,
+    }: ShowToastOptions
+): string | number {
+    return toast.warning(title, {description, duration, id, position});
 }

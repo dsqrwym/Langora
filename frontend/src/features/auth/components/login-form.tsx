@@ -12,16 +12,21 @@ import {createLoginSchema, type LoginFormValues} from "@/features/auth/auth-sche
 import {useForm, useWatch} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {authRepository} from "@/features/auth/api/auth-client";
-import {showErrorToast} from "@/lib/toast-manager";
-import {getTurnstileToken, removeTurnstile, renderTurnstile, resetTurnstile} from "@/features/auth/captcha/turnstile";
+import {showWarningToast} from "@/lib/toast-manager";
+import {removeTurnstile, renderTurnstile, resetTurnstile} from "@/features/auth/captcha/turnstile";
 import {loginAdmin} from "@/features/auth/session/auth-session";
-import {ApiError} from "@/lib/api/api-types";
+import {ApiError, getRateLimitRetryAfterSeconds} from "@/lib/api/api-types";
 import {ErrorCode} from "@/lib/api/api-error-codes";
 import {ADMIN_USERNAME_MAX_LENGTH, EMAIL_MAX_LENGTH} from "@/lib/validation/field-limits";
 import {withFormat} from "@/lib/form/with-format";
 import {reportError} from "@/lib/reportError";
-import {useTranslations} from "next-intl";
+import {useLocale, useTranslations} from "next-intl";
+import {formatCountdownClock} from "@/lib/format/duration";
+import {useResolvedTheme} from "@/lib/theme";
 
+type CaptchaStatus = "idle" | "loading" | "ready" | "error"
+
+const SECOND_MS = 1_000;
 
 export function LoginForm(
     {
@@ -29,6 +34,8 @@ export function LoginForm(
         ...props
     }: React.ComponentProps<"form">
 ) {
+    const locale = useLocale();
+    const resolvedTheme = useResolvedTheme();
     const tAuth = useTranslations("auth");
     const tAuthErrors = useTranslations("auth.errors");
     const tCommonErrors = useTranslations("common.errors");
@@ -45,6 +52,14 @@ export function LoginForm(
 
     // 后端要求人机验证时才为 true 绝大多数用户永远不加载 Cloudflare 脚本
     const [captchaRequired, setCaptchaRequired] = useState(false);
+    const [captchaStatus, setCaptchaStatus] = useState<CaptchaStatus>("idle");
+    const [captchaToken, setCaptchaToken] = useState<string | undefined>(undefined);
+    const [captchaReloadKey, setCaptchaReloadKey] = useState(0);
+
+    // 429 Retry-After
+    const [cooldownSeconds, setCooldownSeconds] = useState(0);
+    const isCoolingDown = cooldownSeconds > 0;
+
     const captchaSlot = useRef<HTMLDivElement | null>(null);
     const captchaWidget = useRef<string | null>(null);
 
@@ -65,48 +80,113 @@ export function LoginForm(
     const password = register("password");
     const passwordError = password.name + "-error";
 
+    // 429 cooldown
     useEffect(() => {
-        if (!captchaRequired || captchaWidget.current || !captchaSlot.current) return;
+        if (!isCoolingDown) return;
+
+        const timer = window.setInterval(() => {
+            setCooldownSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+        }, SECOND_MS);
+
+        return () => window.clearInterval(timer);
+    }, [isCoolingDown]);
+
+    useEffect(() => {
+        if (!captchaRequired || !captchaSlot.current) return;
 
         let cancelled = false;
+        setCaptchaStatus("loading");
+        setCaptchaToken(undefined);
+
         void (async () => {
-            const config = await authRepository.captchaConfig();
-            if (cancelled || !captchaSlot.current) return;
+            try {
+                const config = await authRepository.captchaConfig();
+                if (cancelled || !captchaSlot.current) return;
 
-            if (!config.success) {
-                console.error("[login] captcha config failed", config.error);
-                showErrorToast({title: tCommonErrors("unexpected")});
-                return;
+                if (!config.success) {
+                    console.error("[login] captcha config failed", config.error);
+                    setCaptchaStatus("error");
+                    reportError(config.error, tCommonErrors, locale);
+                    return;
+                }
+
+                if (!config.data.siteKey) {
+                    console.error("[login] captcha config missing siteKey", config.data);
+                    setCaptchaStatus("error");
+                    showWarningToast({title: tAuth("captchaLoadFailed")});
+                    return;
+                }
+
+                const widgetId = await renderTurnstile(captchaSlot.current, {
+                    siteKey: config.data.siteKey,
+                    action: config.data.action,
+                    language: locale,
+                    theme: resolvedTheme,
+                    onSuccess: (token) => {
+                        if (!cancelled) setCaptchaToken(token);
+                    },
+                    onExpired: () => {
+                        if (!cancelled) {
+                            setCaptchaToken(undefined);
+                            if (captchaWidget.current) resetTurnstile(captchaWidget.current);
+                        }
+                    },
+                    onError: () => {
+                        if (!cancelled) {
+                            setCaptchaToken(undefined);
+                            setCaptchaStatus("error");
+                        }
+                    },
+                });
+
+                if (cancelled) {
+                    // 异步渲染完成时组件已卸载或已触发新一轮加载，立即清理避免残留
+                    removeTurnstile(widgetId);
+                    return;
+                }
+
+                captchaWidget.current = widgetId;
+                setCaptchaStatus("ready");
+            } catch (err) {
+                if (cancelled) return;
+                console.error("[login] turnstile render failed", err);
+                setCaptchaStatus("error");
+                showWarningToast({title: tAuth("captchaLoadFailed")});
             }
-
-            if (!config.data.siteKey || !captchaSlot.current) {
-                console.error("[login] captcha config missing data or not enabled", config.data);
-                showErrorToast({title: tCommonErrors("unexpected")});
-                return;
-            }
-
-            captchaWidget.current = await renderTurnstile(captchaSlot.current, {
-                siteKey: config.data.siteKey,
-                action: config.data.action
-            })
         })();
 
         return () => {
             cancelled = true;
+            if (captchaWidget.current) {
+                removeTurnstile(captchaWidget.current);
+                captchaWidget.current = null;
+            }
         };
-    }, [captchaRequired, tCommonErrors]);
+    }, [captchaRequired, captchaReloadKey, tAuth, tCommonErrors, locale, resolvedTheme]);
+
+    const resetActiveCaptcha = () => {
+        setCaptchaToken(undefined);
+        if (captchaWidget.current) {
+            resetTurnstile(captchaWidget.current);
+        }
+    };
+
+    const handleRetryCaptcha = () => {
+        setCaptchaReloadKey((key) => key + 1);
+    };
 
 
     // eslint-disable-next-line react-hooks/refs
     const onSubmit = handleSubmit(async ({identifier, password}) => {
-        if (submittingRef.current) return;
+        if (submittingRef.current || isCoolingDown) return;
+        // 比如页面重新加载
+        if (captchaRequired && !captchaToken) {
+            showWarningToast({title: tAuth("captchaRequired")});
+            return;
+        }
+
         submittingRef.current = true;
         try {
-            // widget 存在但没拿到 token，说明用户还没验完或 token 已过期
-            const captchaToken = captchaWidget.current
-                ? getTurnstileToken(captchaWidget.current) ?? undefined
-                : undefined;
-
             const result = await loginAdmin(identifier, password, captchaToken);
             if (result.success) return;
 
@@ -115,40 +195,66 @@ export function LoginForm(
             if (error instanceof ApiError) {
                 switch (error.code) {
                     case ErrorCode.AUTH_CAPTCHA_REQUIRED:
-                        setCaptchaRequired(true);
-                        // 失效时必须销毁，否则 effect 因 id 非空永远跳过重建
-                        if (captchaWidget.current && !getTurnstileToken(captchaWidget.current)) {
-                            removeTurnstile(captchaWidget.current);
-                            captchaWidget.current = null;
+                        if (!captchaRequired) {
+                            setCaptchaRequired(true);
+                        } else if (!captchaWidget.current) {
+                            // 仅在 widget 此前加载失败未渲染出来时才触发重建
+                            setCaptchaReloadKey((key) => key + 1);
                         }
-                        showErrorToast({title: tAuth("captchaRequired")});
+                        showWarningToast({title: tAuth("captchaRequired")});
                         return;
+
                     case ErrorCode.AUTH_CAPTCHA_INVALID:
                         // token 已被后端消费：重置 widget 让用户重新验证
-                        if (captchaWidget.current) resetTurnstile(captchaWidget.current);
-                        showErrorToast({title: tAuth("captchaFailed")});
+                        resetActiveCaptcha();
+                        showWarningToast({title: tAuth("captchaFailed")});
                         return;
+
+                    case ErrorCode.AUTH_CAPTCHA_UNAVAILABLE:
+                        resetActiveCaptcha();
+                        showWarningToast({title: tAuth("captchaUnavailable")});
+                        return;
+
                     case ErrorCode.AUTH_INVALID_CREDENTIALS:
-                        const error = isEmail
+                        // Turnstile token 是一次性的，后端校验密码前已向 Cloudflare 核销，必须重置
+                        if (captchaToken) {
+                            resetActiveCaptcha();
+                        }
+                        const message = isEmail
                             ? tAuthErrors("invalidEmailCredentials")
                             : tAuthErrors("invalidUsernameCredentials");
-                        showErrorToast({title: error});
-                        setError("password", {message: error});
+                        showWarningToast({title: message});
+                        setError("password", {message});
                         setFocus("password", {shouldSelect: true});
                         return;
 
+                    case ErrorCode.RATE_LIMITED: {
+                        // 后端在验证账号锁前也可能已核销 Turnstile token，保守重置
+                        if (captchaToken) {
+                            resetActiveCaptcha();
+                        }
+                        const retryAfter = getRateLimitRetryAfterSeconds(error);
+                        if (retryAfter !== null) {
+                            setCooldownSeconds(retryAfter);
+                        }
+                        reportError(error, tCommonErrors, locale);
+                        return;
+                    }
                 }
-
-                console.error("[login]", error);
-                return;
             }
 
-            reportError(error, tCommonErrors);
+            if (captchaToken) {
+                resetActiveCaptcha();
+            }
+            reportError(error, tCommonErrors, locale);
         } finally {
             submittingRef.current = false;
         }
-
     });
+
+    const waitingForCaptcha = captchaRequired && !captchaToken;
+    const submitDisabled = isSubmitting || !isValid || waitingForCaptcha || isCoolingDown;
+
 
     return (
         <form onSubmit={onSubmit} noValidate={true} className={cn("flex flex-col gap-6", className)} {...props}>
@@ -193,20 +299,46 @@ export function LoginForm(
                     />
                     <FieldError id={passwordError} errors={[errors.password]}/>
                 </Field>
+
+                {captchaRequired && (
+                    <div className="flex flex-col items-center gap-2">
+                        {captchaStatus === "loading" && (
+                            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                                <Spinner aria-hidden="true"/>
+                                {tAuth("captchaLoading")}
+                            </p>
+                        )}
+                        <div ref={captchaSlot} className="flex justify-center"/>
+                        {captchaStatus === "error" && (
+                            <div className="flex items-center gap-2 text-xs text-destructive">
+                                <span>{tAuth("captchaLoadFailed")}</span>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={handleRetryCaptcha}
+                                >
+                                    {tAuth("captchaRetry")}
+                                </Button>
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 <Field>
-                    <Button type="submit" disabled={isSubmitting || !isValid}>
-                        {isSubmitting ?
+                    <Button type="submit" className="tabular-nums" disabled={submitDisabled}>
+                        {isSubmitting ? (
                             <>
-                                <Spinner
-                                    aria-hidden="true"
-                                    data-icon="inline-start"
-                                />
+                                <Spinner aria-hidden="true" data-icon="inline-start"/>
                                 {tAuth("submitting")}
-                            </> : tAuth("login")}
+                            </>
+                        ) : isCoolingDown ? (
+                            tAuth("retryIn", {duration: formatCountdownClock(cooldownSeconds)})
+                        ) : (
+                            tAuth("login")
+                        )}
                     </Button>
                 </Field>
-
-                {captchaRequired && <div ref={captchaSlot} className="flex justify-center"/>}
             </FieldGroup>
         </form>
     )

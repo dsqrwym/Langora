@@ -48,7 +48,7 @@ export default async function RootLayout({children, params}: LayoutProps<'/[lang
             <NextIntlClientProvider>
                 <TooltipProvider>
                     {children}
-                    <ToasterHost/>
+                    <ToasterHost dir={LOCALE_META[lang].dir}/>
                 </TooltipProvider>
             </NextIntlClientProvider>
         </DirectionProvider>

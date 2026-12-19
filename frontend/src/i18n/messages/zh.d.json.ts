@@ -17,6 +17,7 @@ declare const messages: {
       "network": "网络连接失败，请检查网络后重试",
       "timeout": "响应超时，请稍后重试",
       "rateLimited": "尝试次数过多，请稍后再试",
+      "rateLimitedAfter": "尝试次数过多，请在 {duration} 后再试",
       "accessDenied": "没有访问权限",
       "sessionExpired": "登录已过期，请重新登录",
       "accountDisabled": "账号已停用，请联系管理员",
@@ -104,6 +105,10 @@ declare const messages: {
     "captchaRequired": "请完成人机验证",
     "captchaFailed": "验证未通过，请重新完成验证",
     "captchaUnavailable": "验证服务暂时不可用，请稍后重试",
+    "captchaLoading": "正在加载人机验证…",
+    "captchaLoadFailed": "人机验证加载失败，请重试",
+    "captchaRetry": "重新加载",
+    "retryIn": "{duration} 后可重试",
     "errors": {
       "invalidUsernameCredentials": "用户名或密码不正确",
       "invalidEmailCredentials": "邮箱或密码不正确",

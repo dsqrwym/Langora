@@ -14,6 +14,7 @@
       "network": "No se puede conectar. Comprueba tu conexión e inténtalo de nuevo.",
       "timeout": "El servidor ha tardado demasiado en responder. Inténtalo de nuevo.",
       "rateLimited": "Demasiados intentos. Inténtalo de nuevo en un momento.",
+      "rateLimitedAfter": "Demasiados intentos. Inténtalo de nuevo en {duration}.",
       "accessDenied": "No tienes acceso a esta acción.",
       "sessionExpired": "Tu sesión ha caducado. Inicia sesión de nuevo.",
       "accountDisabled": "Esta cuenta está desactivada. Contacta con tu administrador.",
@@ -101,6 +102,10 @@
     "captchaRequired": "Completa la verificación de abajo",
     "captchaFailed": "La verificación ha fallado. Inténtalo de nuevo.",
     "captchaUnavailable": "La verificación no está disponible temporalmente. Inténtalo de nuevo en breve.",
+    "captchaLoading": "Cargando verificación…",
+    "captchaLoadFailed": "No se pudo cargar la verificación. Inténtalo de nuevo.",
+    "captchaRetry": "Recargar",
+    "retryIn": "Reintentar en {duration}",
     "errors": {
       "invalidUsernameCredentials": "Usuario o contraseña incorrectos",
       "invalidEmailCredentials": "Correo o contraseña incorrectos",

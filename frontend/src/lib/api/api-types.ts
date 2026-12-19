@@ -1,9 +1,15 @@
+import {ErrorCode} from "@/lib/api/api-error-codes";
+
 export type ApiResponse<T> = {
     status: number;
     code: string;
     message: string;
     traceId: string | null;
     data: T | null;
+}
+
+export type RateLimitErrorDetail = {
+    retryAfterSeconds: number
 }
 
 /** Represents an API error with http status code not 2xx. */
@@ -58,6 +64,19 @@ export class UnexpectedError extends Error {
         super("Unexpected error", {cause});
         this.name = "UnexpectedError";
     }
+}
+
+export function getRateLimitRetryAfterSeconds(error: ApiError): number | null {
+    if (error.status !== 429 || error.code !== ErrorCode.RATE_LIMITED) return null;
+    if (error.data === null || typeof error.data !== "object") return null;
+
+    const retryAfterSeconds = (error.data as Record<string, unknown>).retryAfterSeconds;
+
+    return typeof retryAfterSeconds === "number"
+    && Number.isSafeInteger(retryAfterSeconds)
+    && retryAfterSeconds > 0
+        ? retryAfterSeconds
+        : null;
 }
 
 export type AppError = ApiError | NetworkError | RequestTimeoutError | InvalidResponseError | UnexpectedError;
