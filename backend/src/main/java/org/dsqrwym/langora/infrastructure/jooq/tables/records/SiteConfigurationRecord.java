@@ -289,45 +289,64 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
     }
 
     /**
+     * Setter for <code>public.site_configuration.active_theme_id</code>.
+     * Currently active public site theme; NULL falls back to frontend default
+     * neutral theme. / 当前生效的公网主题；NULL 时回退至前端默认中性主题。
+     */
+    public void setActiveThemeId(@Nullable Long value) {
+        set(16, value);
+    }
+
+    /**
+     * Getter for <code>public.site_configuration.active_theme_id</code>.
+     * Currently active public site theme; NULL falls back to frontend default
+     * neutral theme. / 当前生效的公网主题；NULL 时回退至前端默认中性主题。
+     */
+    @Nullable
+    public Long getActiveThemeId() {
+        return (Long) get(16);
+    }
+
+    /**
      * Setter for <code>public.site_configuration.created_at</code>.
      */
     public void setCreatedAt(Instant value) {
-        set(16, value);
+        set(17, value);
     }
 
     /**
      * Getter for <code>public.site_configuration.created_at</code>.
      */
     public Instant getCreatedAt() {
-        return (Instant) get(16);
+        return (Instant) get(17);
     }
 
     /**
      * Setter for <code>public.site_configuration.updated_at</code>.
      */
     public void setUpdatedAt(Instant value) {
-        set(17, value);
+        set(18, value);
     }
 
     /**
      * Getter for <code>public.site_configuration.updated_at</code>.
      */
     public Instant getUpdatedAt() {
-        return (Instant) get(17);
+        return (Instant) get(18);
     }
 
     /**
      * Setter for <code>public.site_configuration.version</code>.
      */
     public void setVersion(Long value) {
-        set(18, value);
+        set(19, value);
     }
 
     /**
      * Getter for <code>public.site_configuration.version</code>.
      */
     public Long getVersion() {
-        return (Long) get(18);
+        return (Long) get(19);
     }
 
     // -------------------------------------------------------------------------
@@ -354,7 +373,7 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
     /**
      * Create a detached, initialised SiteConfigurationRecord
      */
-    public SiteConfigurationRecord(Short id, @NonNull String defaultLocaleCode, @NonNull String timezone, Boolean showHeaderSchoolName, @NonNull String publicEmail, @NonNull String publicPhone, @NonNull String addressLine1, @Nullable String addressLine2, @NonNull String city, @Nullable String stateProvince, @Nullable String postalCode, @NonNull String countryCode, @Nullable BigDecimal latitude, @Nullable BigDecimal longitude, @Nullable String mapUrl, @Nullable Long logo, Instant createdAt, Instant updatedAt, Long version) {
+    public SiteConfigurationRecord(Short id, @NonNull String defaultLocaleCode, @NonNull String timezone, Boolean showHeaderSchoolName, @NonNull String publicEmail, @NonNull String publicPhone, @NonNull String addressLine1, @Nullable String addressLine2, @NonNull String city, @Nullable String stateProvince, @Nullable String postalCode, @NonNull String countryCode, @Nullable BigDecimal latitude, @Nullable BigDecimal longitude, @Nullable String mapUrl, @Nullable Long logo, @Nullable Long activeThemeId, Instant createdAt, Instant updatedAt, Long version) {
         super(SiteConfiguration.SITE_CONFIGURATION);
 
         setId(id);
@@ -373,6 +392,7 @@ public class SiteConfigurationRecord extends UpdatableRecordImpl<SiteConfigurati
         setLongitude(longitude);
         setMapUrl(mapUrl);
         setLogo(logo);
+        setActiveThemeId(activeThemeId);
         setCreatedAt(createdAt);
         setUpdatedAt(updatedAt);
         setVersion(version);

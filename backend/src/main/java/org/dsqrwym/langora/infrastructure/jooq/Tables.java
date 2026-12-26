@@ -27,6 +27,7 @@ import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfigurationTranslati
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinkTranslations;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinks;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLocales;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteThemes;
 
 
 /**
@@ -152,4 +153,9 @@ public class Tables {
      * The table <code>public.site_locales</code>.
      */
     public static final SiteLocales SITE_LOCALES = SiteLocales.SITE_LOCALES;
+
+    /**
+     * Reusable public site theme presets/configurations. / 可复用的公网站点主题配置。
+     */
+    public static final SiteThemes SITE_THEMES = SiteThemes.SITE_THEMES;
 }

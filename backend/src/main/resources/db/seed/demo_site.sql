@@ -4,6 +4,17 @@ VALUES ('zh', '中文', TRUE, TRUE, 0),
        ('en', 'English', TRUE, FALSE, 2)
 ON CONFLICT (locale_code) DO NOTHING;
 
+-- Seed demo themes only when site_themes is empty
+INSERT INTO site_themes (name, primary_color, neutral_color, radius)
+SELECT v.name, v.primary_color, v.neutral_color, v.radius::site_theme_radius
+FROM (VALUES ('默认中性', NULL, NULL, 'MEDIUM'),
+             ('中国红', '#C8102E', '#78716C', 'MEDIUM'),
+             ('青瓷净白', '#2E7D6F', NULL, 'MEDIUM'),
+             ('学院靛蓝', '#2F4E8C', '#64748B', 'SMALL'))
+         AS v(name, primary_color, neutral_color, radius)
+WHERE NOT EXISTS (SELECT 1 FROM site_themes);
+
+
 INSERT INTO site_configuration (id,
                                 default_locale_code,
                                 timezone,
@@ -19,7 +30,8 @@ INSERT INTO site_configuration (id,
                                 latitude,
                                 longitude,
                                 map_url,
-                                logo)
+                                logo,
+                                active_theme_id)
 VALUES (1,
         'zh',
         'Europe/Madrid',
@@ -35,32 +47,41 @@ VALUES (1,
         40.416775,
         -3.703790,
         NULL,
-        NULL)
+        NULL,
+        (SELECT id FROM site_themes WHERE name = '默认中性' ORDER BY id LIMIT 1))
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO site_configuration_translations (locale_code,
                                              school_name,
                                              tagline,
                                              footer_text,
-                                             office_hours)
+                                             office_hours,
+                                             meta_title,
+                                             meta_description)
 VALUES ('zh',
         '朗语社周末中文学校',
         '让孩子在异乡，也听得懂故乡的故事。',
         '演示站点 · 学校名称、地址与联系方式均为虚构数据',
-        E'周六 10:00 – 14:00（学期内）\n周三 17:00 – 19:00（咨询接待）'),
+        E'周六 10:00 – 14:00（学期内）\n周三 17:00 – 19:00（咨询接待）',
+        '朗语社周末中文学校 · 虚构演示站点',
+        '面向儿童与青少年的周末母语与多语言课程演示站点，提供分级小班、故事工坊与文化体验。'),
        ('es',
         'Escuela de Chino Langora',
         'Un lugar donde la lengua materna se vive cada semana.',
         'Sitio de demostración · Todos los datos de la escuela son ficticios',
-        E'Sábados 10:00 – 14:00 (periodo lectivo)\nMiércoles 17:00 – 19:00 (secretaría)'),
+        E'Sábados 10:00 – 14:00 (periodo lectivo)\nMiércoles 17:00 – 19:00 (secretaría)',
+        'Escuela de Chino Langora · Sitio de demostración',
+        'Sitio de demostración de escuela de idiomas de fin de semana para niños y jóvenes con grupos reducidos y talleres culturales.'),
        ('en',
         'Langora Weekend Chinese School',
         'Where heritage language stays alive, one weekend at a time.',
         'Demo site · All school details, contacts, and links are fictional',
-        E'Saturdays 10:00 – 14:00 (term time)\nWednesdays 17:00 – 19:00 (office hours)')
+        E'Saturdays 10:00 – 14:00 (term time)\nWednesdays 17:00 – 19:00 (office hours)',
+        'Langora Weekend Chinese School · Demo Site',
+        'Fictional demo weekend language school offering graded small-group programs, storytelling workshops, and cultural activities.')
 ON CONFLICT (locale_code) DO NOTHING;
 
--- Seed demo social/contact links only once (when site_links is empty)
+-- Seed demo social/contact links only site_links is empty
 WITH should_seed AS (SELECT 1
                      WHERE NOT EXISTS (SELECT 1 FROM site_links)),
      ins_wechat AS (

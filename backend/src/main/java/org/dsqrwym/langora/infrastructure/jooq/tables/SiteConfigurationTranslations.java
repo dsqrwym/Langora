@@ -98,6 +98,22 @@ public class SiteConfigurationTranslations extends TableImpl<SiteConfigurationTr
 
     /**
      * The column
+     * <code>public.site_configuration_translations.meta_title</code>. Optional
+     * locale-specific SEO &lt;title&gt; override (max 200 chars). /
+     * 可选按语言覆盖的站点默认 SEO 标题（最多 200 字）。
+     */
+    public final TableField<SiteConfigurationTranslationsRecord, String> META_TITLE = createField(DSL.name("meta_title"), SQLDataType.VARCHAR(200).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "Optional locale-specific SEO <title> override (max 200 chars). / 可选按语言覆盖的站点默认 SEO 标题（最多 200 字）。");
+
+    /**
+     * The column
+     * <code>public.site_configuration_translations.meta_description</code>.
+     * Optional locale-specific SEO meta description (max 300 chars). /
+     * 可选按语言覆盖的站点默认 SEO 描述（最多 300 字）。
+     */
+    public final TableField<SiteConfigurationTranslationsRecord, String> META_DESCRIPTION = createField(DSL.name("meta_description"), SQLDataType.VARCHAR(300).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "Optional locale-specific SEO meta description (max 300 chars). / 可选按语言覆盖的站点默认 SEO 描述（最多 300 字）。");
+
+    /**
+     * The column
      * <code>public.site_configuration_translations.created_at</code>.
      */
     public final TableField<SiteConfigurationTranslationsRecord, Instant> CREATED_AT = createField(DSL.name("created_at"), SQLDataType.INSTANT.nullable(false).defaultValue(DSL.field(DSL.raw("CURRENT_TIMESTAMP"), SQLDataType.INSTANT)), this, "");
@@ -213,6 +229,8 @@ public class SiteConfigurationTranslations extends TableImpl<SiteConfigurationTr
     public List<Check<SiteConfigurationTranslationsRecord>> getChecks() {
         return Arrays.asList(
             Internal.createCheck(this, DSL.name("ck_site_configuration_translations_footer_text_not_blank"), "(((footer_text IS NULL) OR (btrim((footer_text)::text) <> ''::text)))", true),
+            Internal.createCheck(this, DSL.name("ck_site_configuration_translations_meta_description_not_blank"), "(((meta_description IS NULL) OR (btrim((meta_description)::text) <> ''::text)))", true),
+            Internal.createCheck(this, DSL.name("ck_site_configuration_translations_meta_title_not_blank"), "(((meta_title IS NULL) OR (btrim((meta_title)::text) <> ''::text)))", true),
             Internal.createCheck(this, DSL.name("ck_site_configuration_translations_office_hours_not_blank"), "(((office_hours IS NULL) OR (btrim((office_hours)::text) <> ''::text)))", true),
             Internal.createCheck(this, DSL.name("ck_site_configuration_translations_school_name_not_blank"), "((btrim((school_name)::text) <> ''::text))", true),
             Internal.createCheck(this, DSL.name("ck_site_configuration_translations_tagline_not_blank"), "(((tagline IS NULL) OR (btrim((tagline)::text) <> ''::text)))", true)

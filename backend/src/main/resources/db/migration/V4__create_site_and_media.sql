@@ -79,6 +79,32 @@ CREATE TABLE media_asset_translations
             ON DELETE RESTRICT
 );
 
+CREATE TYPE site_theme_radius AS ENUM (
+    'NONE',
+    'SMALL',
+    'MEDIUM',
+    'LARGE'
+    );
+
+CREATE TABLE site_themes
+(
+    id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name          VARCHAR(80)       NOT NULL,
+    primary_color CHAR(7)                    DEFAULT NULL,
+    neutral_color CHAR(7)                    DEFAULT NULL,
+    radius        site_theme_radius NOT NULL DEFAULT 'MEDIUM',
+    created_at    TIMESTAMPTZ       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at    TIMESTAMPTZ       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    version       BIGINT            NOT NULL DEFAULT 0,
+
+    CONSTRAINT ck_site_themes_name_not_blank
+        CHECK (btrim(name) != ''),
+    CONSTRAINT ck_site_themes_primary_color_hex
+        CHECK (primary_color IS NULL OR primary_color ~ '^#[0-9A-F]{6}$'),
+    CONSTRAINT ck_site_themes_neutral_color_hex
+        CHECK (neutral_color IS NULL OR neutral_color ~ '^#[0-9A-F]{6}$')
+);
+
 CREATE TABLE site_configuration
 (
     id                      SMALLINT PRIMARY KEY  DEFAULT 1,
@@ -97,6 +123,7 @@ CREATE TABLE site_configuration
     longitude               NUMERIC(9, 6)         DEFAULT NULL,
     map_url                 TEXT                  DEFAULT NULL,
     logo                    BIGINT                DEFAULT NULL,
+    active_theme_id         BIGINT                DEFAULT NULL,
     created_at              TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at              TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     version                 BIGINT       NOT NULL DEFAULT 0,
@@ -125,6 +152,10 @@ CREATE TABLE site_configuration
         FOREIGN KEY (logo)
             REFERENCES media_assets (id)
             ON DELETE SET NULL,
+    CONSTRAINT fk_site_configuration_active_theme
+        FOREIGN KEY (active_theme_id)
+            REFERENCES site_themes (id)
+            ON DELETE SET NULL,
     CONSTRAINT fk_site_configuration_country
         FOREIGN KEY (country_code)
             REFERENCES countries (code)
@@ -133,14 +164,16 @@ CREATE TABLE site_configuration
 
 CREATE TABLE site_configuration_translations
 (
-    locale_code  VARCHAR(10) PRIMARY KEY,
-    school_name  VARCHAR(255) NOT NULL,
-    tagline      VARCHAR(200)          DEFAULT NULL,
-    footer_text  VARCHAR(200)          DEFAULT NULL,
-    office_hours VARCHAR(200)          DEFAULT NULL,
-    created_at   TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at   TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    version      BIGINT       NOT NULL DEFAULT 0,
+    locale_code      VARCHAR(10) PRIMARY KEY,
+    school_name      VARCHAR(255) NOT NULL,
+    tagline          VARCHAR(200)          DEFAULT NULL,
+    footer_text      VARCHAR(200)          DEFAULT NULL,
+    office_hours     VARCHAR(200)          DEFAULT NULL,
+    meta_title       VARCHAR(200)          DEFAULT NULL,
+    meta_description VARCHAR(300)          DEFAULT NULL,
+    created_at       TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at       TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    version          BIGINT       NOT NULL DEFAULT 0,
 
     CONSTRAINT ck_site_configuration_translations_school_name_not_blank
         CHECK (btrim(school_name) != ''),
@@ -150,6 +183,10 @@ CREATE TABLE site_configuration_translations
         CHECK (footer_text IS NULL OR btrim(footer_text) != ''),
     CONSTRAINT ck_site_configuration_translations_office_hours_not_blank
         CHECK (office_hours IS NULL OR btrim(office_hours) != ''),
+    CONSTRAINT ck_site_configuration_translations_meta_title_not_blank
+        CHECK (meta_title IS NULL OR btrim(meta_title) != ''),
+    CONSTRAINT ck_site_configuration_translations_meta_description_not_blank
+        CHECK (meta_description IS NULL OR btrim(meta_description) != ''),
     CONSTRAINT fk_site_configuration_translations_locale
         FOREIGN KEY (locale_code)
             REFERENCES site_locales (locale_code)
@@ -225,7 +262,12 @@ CREATE TABLE site_link_translations
         CHECK (btrim(label) != '')
 );
 
+COMMENT ON TABLE site_themes IS 'Reusable public site theme presets/configurations. / 可复用的公网站点主题配置。';
+COMMENT ON COLUMN site_themes.primary_color IS 'Optional uppercase #RRGGBB brand primary seed; NULL uses neutral primary. / 可选大写 #RRGGBB 品牌主色种子；NULL 表示中性主色。';
+COMMENT ON COLUMN site_themes.neutral_color IS 'Optional uppercase #RRGGBB neutral surface tint seed; NULL uses pure neutral. / 可选大写 #RRGGBB 中性底色倾向种子；NULL 表示纯中性。';
+COMMENT ON COLUMN site_themes.radius IS 'Semantic border radius scale mapped by frontend (NONE|SMALL|MEDIUM|LARGE). / 前端映射的语义圆角档位（NONE|SMALL|MEDIUM|LARGE）。';
 COMMENT ON COLUMN site_configuration.show_header_school_name IS 'Whether to render school_name next to the logo in the site header. / 页头 Logo 旁是否显示校名。';
+COMMENT ON COLUMN site_configuration.active_theme_id IS 'Currently active public site theme; NULL falls back to frontend default neutral theme. / 当前生效的公网主题；NULL 时回退至前端默认中性主题。';
 COMMENT ON COLUMN site_configuration.address_line1 IS 'Street name and number. / 街道名与门牌号。';
 COMMENT ON COLUMN site_configuration.address_line2 IS 'Apartment, unit, floor, building. / 公寓、单元、楼层、楼栋。';
 COMMENT ON COLUMN site_configuration.city IS 'City or locality. / 城市或地区。';
@@ -238,4 +280,6 @@ COMMENT ON COLUMN site_configuration.map_url IS 'Optional custom https:// map UR
 COMMENT ON COLUMN site_configuration_translations.tagline IS 'Short school motto (max 200 chars). / 学校简短标语（最多 200 字）。';
 COMMENT ON COLUMN site_configuration_translations.footer_text IS 'Optional free-form footer note without copyright symbol (max 200 chars). / 可选页脚附加说明，不含 ©（最多 200 字）。';
 COMMENT ON COLUMN site_configuration_translations.office_hours IS 'Short multi-line school/office hours in local time (max 200 chars, <= 4 lines). / 简短上课或接待时间，当地时间（最多 200 字，建议不超过 4 行）。';
+COMMENT ON COLUMN site_configuration_translations.meta_title IS 'Optional locale-specific SEO <title> override (max 200 chars). / 可选按语言覆盖的站点默认 SEO 标题（最多 200 字）。';
+COMMENT ON COLUMN site_configuration_translations.meta_description IS 'Optional locale-specific SEO meta description (max 300 chars). / 可选按语言覆盖的站点默认 SEO 描述（最多 300 字）。';
 COMMENT ON TABLE site_links IS 'School social and contact channels displayed in the site footer. / 页脚展示的学校社交与联络渠道。';

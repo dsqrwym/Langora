@@ -30,6 +30,7 @@ import org.dsqrwym.langora.infrastructure.jooq.tables.SiteConfigurationTranslati
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinkTranslations;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLinks;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLocales;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteThemes;
 import org.jooq.Catalog;
 import org.jooq.Table;
 import org.jooq.impl.DSL;
@@ -169,6 +170,11 @@ public class Public extends SchemaImpl {
     public final SiteLocales SITE_LOCALES = SiteLocales.SITE_LOCALES;
 
     /**
+     * Reusable public site theme presets/configurations. / 可复用的公网站点主题配置。
+     */
+    public final SiteThemes SITE_THEMES = SiteThemes.SITE_THEMES;
+
+    /**
      * No further instances allowed
      */
     private Public() {
@@ -208,7 +214,8 @@ public class Public extends SchemaImpl {
             SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS,
             SiteLinkTranslations.SITE_LINK_TRANSLATIONS,
             SiteLinks.SITE_LINKS,
-            SiteLocales.SITE_LOCALES
+            SiteLocales.SITE_LOCALES,
+            SiteThemes.SITE_THEMES
         );
     }
 }

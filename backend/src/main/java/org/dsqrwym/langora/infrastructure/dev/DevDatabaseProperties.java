@@ -9,6 +9,9 @@ import java.util.List;
 public record DevDatabaseProperties(
         @DefaultValue("false") boolean resetOnStartup,
         @DefaultValue("false") boolean seedEnabled,
-        @DefaultValue({"classpath:db/seed/demo_site.sql"}) List<String> seedLocations
+        @DefaultValue({
+                "classpath:db/seed/demo_site.sql",
+                "classpath:db/seed/demo_content.sql"
+        }) List<String> seedLocations
 ) {
 }

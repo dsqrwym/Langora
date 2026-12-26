@@ -15,6 +15,7 @@ import org.dsqrwym.langora.infrastructure.jooq.Public;
 import org.dsqrwym.langora.infrastructure.jooq.tables.Countries.CountriesPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.MediaAssets.MediaAssetsPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.SiteLocales.SiteLocalesPath;
+import org.dsqrwym.langora.infrastructure.jooq.tables.SiteThemes.SiteThemesPath;
 import org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteConfigurationRecord;
 import org.jooq.Check;
 import org.jooq.Condition;
@@ -159,6 +160,13 @@ public class SiteConfiguration extends TableImpl<SiteConfigurationRecord> {
     public final TableField<SiteConfigurationRecord, Long> LOGO = createField(DSL.name("logo"), SQLDataType.BIGINT, this, "");
 
     /**
+     * The column <code>public.site_configuration.active_theme_id</code>.
+     * Currently active public site theme; NULL falls back to frontend default
+     * neutral theme. / 当前生效的公网主题；NULL 时回退至前端默认中性主题。
+     */
+    public final TableField<SiteConfigurationRecord, Long> ACTIVE_THEME_ID = createField(DSL.name("active_theme_id"), SQLDataType.BIGINT, this, "Currently active public site theme; NULL falls back to frontend default neutral theme. / 当前生效的公网主题；NULL 时回退至前端默认中性主题。");
+
+    /**
      * The column <code>public.site_configuration.created_at</code>.
      */
     public final TableField<SiteConfigurationRecord, Instant> CREATED_AT = createField(DSL.name("created_at"), SQLDataType.INSTANT.nullable(false).defaultValue(DSL.field(DSL.raw("CURRENT_TIMESTAMP"), SQLDataType.INSTANT)), this, "");
@@ -250,7 +258,19 @@ public class SiteConfiguration extends TableImpl<SiteConfigurationRecord> {
     @Override
     @NonNull
     public List<ForeignKey<SiteConfigurationRecord, ?>> getReferences() {
-        return Arrays.asList(Keys.SITE_CONFIGURATION__FK_SITE_CONFIGURATION_COUNTRY, Keys.SITE_CONFIGURATION__FK_SITE_CONFIGURATION_DEFAULT_LOCALE, Keys.SITE_CONFIGURATION__FK_SITE_CONFIGURATION_LOGO);
+        return Arrays.asList(Keys.SITE_CONFIGURATION__FK_SITE_CONFIGURATION_ACTIVE_THEME, Keys.SITE_CONFIGURATION__FK_SITE_CONFIGURATION_COUNTRY, Keys.SITE_CONFIGURATION__FK_SITE_CONFIGURATION_DEFAULT_LOCALE, Keys.SITE_CONFIGURATION__FK_SITE_CONFIGURATION_LOGO);
+    }
+
+    private transient SiteThemesPath _siteThemes;
+
+    /**
+     * Get the implicit join path to the <code>public.site_themes</code> table.
+     */
+    public SiteThemesPath siteThemes() {
+        if (_siteThemes == null)
+            _siteThemes = new SiteThemesPath(this, Keys.SITE_CONFIGURATION__FK_SITE_CONFIGURATION_ACTIVE_THEME, null);
+
+        return _siteThemes;
     }
 
     private transient CountriesPath _countries;

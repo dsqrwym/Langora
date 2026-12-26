@@ -116,10 +116,52 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
 
     /**
      * Setter for
+     * <code>public.site_configuration_translations.meta_title</code>. Optional
+     * locale-specific SEO &lt;title&gt; override (max 200 chars). /
+     * 可选按语言覆盖的站点默认 SEO 标题（最多 200 字）。
+     */
+    public void setMetaTitle(@Nullable String value) {
+        set(5, value);
+    }
+
+    /**
+     * Getter for
+     * <code>public.site_configuration_translations.meta_title</code>. Optional
+     * locale-specific SEO &lt;title&gt; override (max 200 chars). /
+     * 可选按语言覆盖的站点默认 SEO 标题（最多 200 字）。
+     */
+    @Nullable
+    public String getMetaTitle() {
+        return (String) get(5);
+    }
+
+    /**
+     * Setter for
+     * <code>public.site_configuration_translations.meta_description</code>.
+     * Optional locale-specific SEO meta description (max 300 chars). /
+     * 可选按语言覆盖的站点默认 SEO 描述（最多 300 字）。
+     */
+    public void setMetaDescription(@Nullable String value) {
+        set(6, value);
+    }
+
+    /**
+     * Getter for
+     * <code>public.site_configuration_translations.meta_description</code>.
+     * Optional locale-specific SEO meta description (max 300 chars). /
+     * 可选按语言覆盖的站点默认 SEO 描述（最多 300 字）。
+     */
+    @Nullable
+    public String getMetaDescription() {
+        return (String) get(6);
+    }
+
+    /**
+     * Setter for
      * <code>public.site_configuration_translations.created_at</code>.
      */
     public void setCreatedAt(Instant value) {
-        set(5, value);
+        set(7, value);
     }
 
     /**
@@ -127,7 +169,7 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
      * <code>public.site_configuration_translations.created_at</code>.
      */
     public Instant getCreatedAt() {
-        return (Instant) get(5);
+        return (Instant) get(7);
     }
 
     /**
@@ -135,7 +177,7 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
      * <code>public.site_configuration_translations.updated_at</code>.
      */
     public void setUpdatedAt(Instant value) {
-        set(6, value);
+        set(8, value);
     }
 
     /**
@@ -143,21 +185,21 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
      * <code>public.site_configuration_translations.updated_at</code>.
      */
     public Instant getUpdatedAt() {
-        return (Instant) get(6);
+        return (Instant) get(8);
     }
 
     /**
      * Setter for <code>public.site_configuration_translations.version</code>.
      */
     public void setVersion(Long value) {
-        set(7, value);
+        set(9, value);
     }
 
     /**
      * Getter for <code>public.site_configuration_translations.version</code>.
      */
     public Long getVersion() {
-        return (Long) get(7);
+        return (Long) get(9);
     }
 
     // -------------------------------------------------------------------------
@@ -184,7 +226,7 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
     /**
      * Create a detached, initialised SiteConfigurationTranslationsRecord
      */
-    public SiteConfigurationTranslationsRecord(@NonNull String localeCode, @NonNull String schoolName, @Nullable String tagline, @Nullable String footerText, @Nullable String officeHours, Instant createdAt, Instant updatedAt, Long version) {
+    public SiteConfigurationTranslationsRecord(@NonNull String localeCode, @NonNull String schoolName, @Nullable String tagline, @Nullable String footerText, @Nullable String officeHours, @Nullable String metaTitle, @Nullable String metaDescription, Instant createdAt, Instant updatedAt, Long version) {
         super(SiteConfigurationTranslations.SITE_CONFIGURATION_TRANSLATIONS);
 
         setLocaleCode(localeCode);
@@ -192,6 +234,8 @@ public class SiteConfigurationTranslationsRecord extends UpdatableRecordImpl<Sit
         setTagline(tagline);
         setFooterText(footerText);
         setOfficeHours(officeHours);
+        setMetaTitle(metaTitle);
+        setMetaDescription(metaDescription);
         setCreatedAt(createdAt);
         setUpdatedAt(updatedAt);
         setVersion(version);

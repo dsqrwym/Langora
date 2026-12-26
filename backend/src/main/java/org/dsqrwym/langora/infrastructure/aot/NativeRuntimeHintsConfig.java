@@ -147,6 +147,7 @@ public class NativeRuntimeHintsConfig {
             "org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteLocalesRecord",
             "org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteLinksRecord",
             "org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteLinkTranslationsRecord",
+            "org.dsqrwym.langora.infrastructure.jooq.tables.records.SiteThemesRecord",
     };
 
     /**
@@ -247,6 +248,7 @@ public class NativeRuntimeHintsConfig {
      */
     private static final String[] JOOQ_GENERATED_ENUM_TYPES = {
             "org.dsqrwym.langora.infrastructure.jooq.enums.SiteLinkPlatform",
+            "org.dsqrwym.langora.infrastructure.jooq.enums.SiteThemeRadius",
     };
 
     private static final String[] APP_JSON_PAYLOAD_TYPES = {
